@@ -7,6 +7,8 @@ let currentContent = null;
 let sessionConfig = null;
 let activeSection = 'header';
 let activePriceCatIdx = 0;
+let dragState = null;
+let allowDrag = true;
 
 function encodeBase64Utf8(str) {
   const bytes = new TextEncoder().encode(str);
@@ -127,6 +129,73 @@ function mkLabeled(labelText, controlEl) {
   return wrap;
 }
 
+function reorderArray(arr, fromIdx, toIdx) {
+  if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= arr.length || toIdx >= arr.length) return;
+  const moved = arr.splice(fromIdx, 1)[0];
+  arr.splice(toIdx, 0, moved);
+}
+
+function mkDragHandle(title, onStep) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'drag-handle';
+  btn.setAttribute('data-drag-handle', '1');
+  btn.setAttribute('aria-label', title || 'Перетащить');
+  btn.title = title || 'Перетащите для изменения порядка';
+  btn.textContent = '⋮⋮';
+  btn.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp') { e.preventDefault(); onStep(-1); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); onStep(1); }
+  });
+  return btn;
+}
+
+function makeDraggableItem(itemEl, scopeKey, idx, onReorder) {
+  itemEl.draggable = true;
+  itemEl.setAttribute('data-drag-scope', scopeKey);
+  itemEl.setAttribute('data-drag-idx', String(idx));
+  itemEl.addEventListener('pointerdown', (e) => {
+    const t = e.target;
+    const blocked = t.closest('input, textarea, select, option') || t.closest('button:not([data-drag-handle])');
+    allowDrag = !blocked;
+  }, true);
+  itemEl.addEventListener('dragstart', (e) => {
+    e.stopPropagation();
+    if (!allowDrag) { e.preventDefault(); return; }
+    dragState = { scopeKey: scopeKey, fromIdx: idx };
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', scopeKey + ':' + idx); } catch {}
+    }
+    requestAnimationFrame(() => itemEl.classList.add('is-dragging'));
+  });
+  itemEl.addEventListener('dragover', (e) => {
+    if (!dragState || dragState.scopeKey !== scopeKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+    document.querySelectorAll('.is-drop-target').forEach((n) => n.classList.remove('is-drop-target'));
+    if (dragState.fromIdx !== idx) itemEl.classList.add('is-drop-target');
+  });
+  itemEl.addEventListener('dragleave', () => {
+    itemEl.classList.remove('is-drop-target');
+  });
+  itemEl.addEventListener('drop', (e) => {
+    if (!dragState || dragState.scopeKey !== scopeKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const fromIdx = dragState.fromIdx;
+    dragState = null;
+    document.querySelectorAll('.is-dragging, .is-drop-target').forEach((n) => n.classList.remove('is-dragging', 'is-drop-target'));
+    if (fromIdx !== idx) onReorder(fromIdx, idx);
+  });
+  itemEl.addEventListener('dragend', (e) => {
+    e.stopPropagation();
+    dragState = null;
+    document.querySelectorAll('.is-dragging, .is-drop-target').forEach((n) => n.classList.remove('is-dragging', 'is-drop-target'));
+  });
+}
+
 function switchSection(secId) {
   activeSection = secId;
   document.querySelectorAll('.sec-pane').forEach((pane) => {
@@ -184,10 +253,18 @@ function renderNavEditor() {
   currentContent.navItems.forEach((nav, idx) => {
     const card = document.createElement('div');
     card.className = 'item-card';
+    makeDraggableItem(card, 'nav', idx, (fromIdx, toIdx) => {
+      reorderArray(currentContent.navItems, fromIdx, toIdx);
+      renderNavEditor();
+    });
 
     const top = document.createElement('div');
-    top.className = 'row-grid row-nav';
+    top.className = 'row-grid row-nav-drag';
     top.append(
+      mkDragHandle('Перетащить пункт ' + (nav.label || ''), (dir) => {
+        reorderArray(currentContent.navItems, idx, idx + dir);
+        renderNavEditor();
+      }),
       mkLabeled('Пункт меню', mkInput('text', nav.label, 'Название пункта', (v) => { currentContent.navItems[idx].label = v; })),
       mkLabeled('Ссылка', mkInput('text', nav.href, '#prices', (v) => { currentContent.navItems[idx].href = v; })),
       mkDelBtn('Удалить', () => {
@@ -226,8 +303,16 @@ function renderNavEditor() {
       subWrap.className = 'sub-indent';
       nav.subItems.forEach((sub, sIdx) => {
         const sRow = document.createElement('div');
-        sRow.className = 'row-grid row-nav';
+        sRow.className = 'row-grid row-nav-drag sub-row-card';
+        makeDraggableItem(sRow, 'nav-sub-' + idx, sIdx, (fromIdx, toIdx) => {
+          reorderArray(currentContent.navItems[idx].subItems, fromIdx, toIdx);
+          renderNavEditor();
+        });
         sRow.append(
+          mkDragHandle('Перетащить подпункт ' + (sub.label || ''), (dir) => {
+            reorderArray(currentContent.navItems[idx].subItems, sIdx, sIdx + dir);
+            renderNavEditor();
+          }),
           mkLabeled('Подпункт', mkInput('text', sub.label, 'Название подпункта', (v) => {
             currentContent.navItems[idx].subItems[sIdx].label = v;
           })),
@@ -332,7 +417,7 @@ function renderPricesEditor() {
   subHead.style.marginTop = '8px';
   const h = document.createElement('span');
   h.className = 'muted';
-  h.textContent = 'Услуги категории (' + cat.items.length + ')';
+  h.textContent = 'Услуги категории (' + cat.items.length + ') — перетащите за ⋮⋮';
 
   const btnGroup = document.createElement('div');
   btnGroup.style.display = 'flex';
@@ -363,8 +448,16 @@ function renderPricesEditor() {
   rowsWrap.className = 'stack-list';
   cat.items.forEach((row, rIdx) => {
     const r = document.createElement('div');
-    r.className = 'row-grid row-price';
+    r.className = 'row-grid row-price-drag sub-row-card';
+    makeDraggableItem(r, 'price-' + activePriceCatIdx, rIdx, (fromIdx, toIdx) => {
+      reorderArray(cat.items, fromIdx, toIdx);
+      renderPricesEditor();
+    });
     r.append(
+      mkDragHandle('Перетащить услугу ' + (row.name || ''), (dir) => {
+        reorderArray(cat.items, rIdx, rIdx + dir);
+        renderPricesEditor();
+      }),
       mkLabeled('Услуга', mkInput('text', row.name, 'Название услуги', (v) => { cat.items[rIdx].name = v; })),
       mkLabeled('Цена', mkInput('text', row.price, 'Цена', (v) => { cat.items[rIdx].price = v; })),
       mkDelBtn('Удалить', () => {
@@ -385,10 +478,18 @@ function renderGalleryEditor() {
   currentContent.galleryItems.forEach((item, idx) => {
     const card = document.createElement('div');
     card.className = 'item-card';
+    makeDraggableItem(card, 'gallery', idx, (fromIdx, toIdx) => {
+      reorderArray(currentContent.galleryItems, fromIdx, toIdx);
+      renderGalleryEditor();
+    });
 
     const top = document.createElement('div');
-    top.className = 'row-grid row-gallery';
+    top.className = 'row-grid row-gallery-drag';
     top.append(
+      mkDragHandle('Перетащить фото ' + (item.title || ''), (dir) => {
+        reorderArray(currentContent.galleryItems, idx, idx + dir);
+        renderGalleryEditor();
+      }),
       mkLabeled('Заголовок', mkInput('text', item.title, 'Заголовок фото', (v) => { currentContent.galleryItems[idx].title = v; })),
       mkLabeled(
         'Иконка',
@@ -430,10 +531,18 @@ function renderReviewsEditor() {
   currentContent.reviewItems.forEach((rev, idx) => {
     const card = document.createElement('div');
     card.className = 'item-card';
+    makeDraggableItem(card, 'reviews', idx, (fromIdx, toIdx) => {
+      reorderArray(currentContent.reviewItems, fromIdx, toIdx);
+      renderReviewsEditor();
+    });
 
     const top = document.createElement('div');
-    top.className = 'row-grid row-review';
+    top.className = 'row-grid row-review-drag';
     top.append(
+      mkDragHandle('Перетащить отзыв ' + (rev.name || ''), (dir) => {
+        reorderArray(currentContent.reviewItems, idx, idx + dir);
+        renderReviewsEditor();
+      }),
       mkLabeled('Имя', mkInput('text', rev.name, 'Имя клиента', (v) => { currentContent.reviewItems[idx].name = v; })),
       mkLabeled('Авто', mkInput('text', rev.car, 'Автомобиль', (v) => { currentContent.reviewItems[idx].car = v; })),
       mkLabeled('Источник', mkInput('text', rev.from, 'Источник', (v) => { currentContent.reviewItems[idx].from = v; })),

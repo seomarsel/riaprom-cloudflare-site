@@ -329,6 +329,10 @@ h3 {
   grid-template-columns: minmax(0, 1fr) 160px auto;
 }
 
+.row-nav-drag {
+  grid-template-columns: 32px minmax(0, 1fr) 160px auto;
+}
+
 .row-rating {
   grid-template-columns: 110px minmax(0, 1fr) 110px 120px auto;
 }
@@ -337,16 +341,69 @@ h3 {
   grid-template-columns: minmax(0, 1fr) 150px auto;
 }
 
+.row-price-drag {
+  grid-template-columns: 32px minmax(0, 1fr) 150px auto;
+}
+
 .row-gallery {
   grid-template-columns: minmax(0, 1fr) 150px auto;
+}
+
+.row-gallery-drag {
+  grid-template-columns: 32px minmax(0, 1fr) 150px auto;
 }
 
 .row-review {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 110px auto;
 }
 
+.row-review-drag {
+  grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr) 110px auto;
+}
+
 .row-footer-link {
   grid-template-columns: minmax(0, 1fr) 130px 150px auto;
+}
+
+.drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #ffffff;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  letter-spacing: -1px;
+  cursor: grab;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.drag-handle:hover {
+  color: var(--text);
+  border-color: #cbd5e1;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.is-dragging {
+  opacity: 0.45;
+}
+
+.is-drop-target {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px rgba(194, 65, 12, 0.22);
+}
+
+.sub-row-card {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 4px;
 }
 
 .cat-tabs {
@@ -471,12 +528,19 @@ h3 {
   .form-grid.two-col,
   .row-social,
   .row-nav,
+  .row-nav-drag,
   .row-rating,
   .row-price,
+  .row-price-drag,
   .row-gallery,
+  .row-gallery-drag,
   .row-review,
+  .row-review-drag,
   .row-footer-link {
     grid-template-columns: 1fr;
+  }
+  .drag-handle {
+    justify-self: start;
   }
   .span-2 {
     grid-column: span 1;
