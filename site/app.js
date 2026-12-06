@@ -6,12 +6,32 @@
     slate: { primary: '#0F172A', hover: '#1E293B' }
   };
 
-  const DEFAULT_TITLES = [
-    'Техническое обслуживание',
-    'Ремонт ходовой части',
-    'Ремонт двигателя',
-    'Диагностика автомобиля'
+  const DEFAULT_PHOTOS = [
+    { src: '', icon: 'car',    title: 'Зона приёмки',        text: 'Встречаем, осматриваем авто и согласуем работы' },
+    { src: '', icon: 'lift',   title: 'Посты ремонта',       text: 'Подъёмники и профессиональное оборудование' },
+    { src: '', icon: 'wrench', title: 'Ремонт двигателей',   text: 'Диагностика и капитальный ремонт двигателей' },
+    { src: '', icon: 'car',    title: 'Мастера за работой',  text: 'Узкопрофильные специалисты с аттестацией' },
+    { src: '', icon: 'tire',   title: 'Сход-развал',         text: 'Компьютерный стенд регулировки углов' },
+    { src: '', icon: 'parts',  title: 'Ремонт ходовой',      text: 'Подвеска, рулевое управление, тормозная система' }
   ];
+
+  const DEFAULT_REVIEWS = [
+    { name: 'Александр', car: 'BMW', src: '', icon: 'tire', from: 'Яндекс',
+      text: 'Отличное отношение к клиентам, человеческий подход к решению проблемы, адекватная стоимость ремонта. Мастер-приёмщик и механик Сергей — спасибо за решённую проблему с ремонтом и сход-развалом. Рекомендую сервис к посещению.' },
+    { name: 'Артём', car: 'Porsche Macan', src: '', icon: 'lift', from: '2ГИС',
+      text: 'Неоднократно бывал в этом сервисе. Высокая компетентность мастеров и качество, которое я получаю по ремонту автомобиля, сопоставимы с дилерским. Мастер знает и умеет от ремонта электрики до разбора мотора и коробки, всегда подскажет, что нужно делать срочно, а что можно отложить.' },
+    { name: 'Виталий', car: 'Lada Granta Sport', src: '', icon: 'car', from: 'Яндекс',
+      text: 'Обращаюсь уже не первый раз и каждый раз остаюсь доволен качеством обслуживания. Хочу отметить администратора — он всегда готов помочь в решении любых вопросов. Каждый этап ремонта на связи с клиентом. Свою машину доверяю только им.' },
+    { name: 'Марина', car: 'Kia Rio', src: '', icon: 'tire', from: '2ГИС',
+      text: 'Делали ремонт ходовой: меняли рычаги и стойки стабилизатора. Показали старые детали, объяснили, что именно изношено. Сроки выдержали, о каждом этапе предупреждали по телефону.' },
+    { name: 'Ильдар', car: 'Toyota Camry', src: '', icon: 'wrench', from: 'Яндекс',
+      text: 'Приехал на плановое ТО. Сделали быстро, показали замененные детали, объяснили, что стоит поменять в ближайшее время, а что подождёт. Без навязывания лишнего — это дорогого стоит.' },
+    { name: 'Екатерина', car: 'Hyundai Solaris', src: '', icon: 'wrench', from: '2ГИС',
+      text: 'Обращалась с ремонтом двигателя. Мастер сразу назвал причину неисправности и точную стоимость, гарантию на работы дали письменно. Машина работает как новая, обязательно вернусь.' }
+  ];
+
+  let PHOTOS = DEFAULT_PHOTOS.slice();
+  let REVIEWS = DEFAULT_REVIEWS.slice();
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -23,12 +43,233 @@
     }
   }
 
+  function safeHref(raw, fallback) {
+    const t = String(raw || '').trim();
+    if (!t) return fallback || '#contacts';
+    if (t.startsWith('#') || t.startsWith('/')) return t;
+    const low = t.toLowerCase();
+    if (low.startsWith('https://') || low.startsWith('http://') || low.startsWith('tel:') || low.startsWith('mailto:')) {
+      return t;
+    }
+    return fallback || '#contacts';
+  }
+
+  function safeImgSrc(raw) {
+    const t = String(raw || '').trim();
+    if (!t) return '';
+    if (t.startsWith('/')) return t;
+    const low = t.toLowerCase();
+    if (low.startsWith('https://') || low.startsWith('http://') || low.startsWith('data:image/')) {
+      return t;
+    }
+    return '';
+  }
+
   function cleanTel(phone) {
     const digits = String(phone || '').replace(/[^\d+]/g, '');
     if (!digits) return 'tel:+73472000874';
     if (digits.startsWith('8') && digits.length === 11) return 'tel:+7' + digits.slice(1);
     return 'tel:' + (digits.startsWith('+') ? digits : '+' + digits);
   }
+
+  function pluralServices(n) {
+    const m100 = n % 100;
+    const m10 = n % 10;
+    if (m100 >= 11 && m100 <= 14) return n + ' услуг';
+    if (m10 === 1) return n + ' услуга';
+    if (m10 >= 2 && m10 <= 4) return n + ' услуги';
+    return n + ' услуг';
+  }
+
+  function createSvgIcon(symbolId) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 40 40');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', symbolId);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  function renderSocialBlocks(links) {
+    if (!Array.isArray(links) || !links.length) return;
+    const symMap = { max: '#ic-max', telegram: '#ic-tg', vk: '#ic-vk', whatsapp: '#ic-wa' };
+    ['hdr-msg', 'ct-msg', 'f-ico'].forEach((boxId) => {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      box.replaceChildren();
+      links.forEach((item) => {
+        if (!item) return;
+        const href = safeHref(item.url, '#contacts');
+        const a = document.createElement('a');
+        a.href = href;
+        const lbl = item.label || item.platform || 'Мессенджер';
+        a.setAttribute('aria-label', 'Написать в ' + lbl);
+        a.title = lbl;
+        if (href.startsWith('http://') || href.startsWith('https://')) {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        } else {
+          a.addEventListener('click', (e) => {
+            e.preventDefault();
+            const contacts = $('#contacts');
+            if (contacts) contacts.scrollIntoView({ behavior: 'smooth' });
+          });
+        }
+        a.appendChild(createSvgIcon(symMap[item.platform] || '#ic-max'));
+        box.appendChild(a);
+      });
+    });
+  }
+
+  function renderMainMenu(navItems) {
+    const ul = document.getElementById('main-menu');
+    if (!ul || !Array.isArray(navItems) || !navItems.length) return;
+    const nav = $('#nav');
+    ul.replaceChildren();
+
+    navItems.forEach((item) => {
+      if (!item || !item.label) return;
+      const li = document.createElement('li');
+      const subs = Array.isArray(item.subItems) ? item.subItems.filter((s) => s && s.label) : [];
+      if (subs.length > 0) {
+        li.className = 'has-sub';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-haspopup', 'true');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.appendChild(document.createTextNode(item.label + ' '));
+
+        const chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        chev.setAttribute('class', 'chev');
+        chev.setAttribute('viewBox', '0 0 10 10');
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('d', 'M1 3l4 4 4-4');
+        p.setAttribute('fill', 'none');
+        p.setAttribute('stroke', 'currentColor');
+        p.setAttribute('stroke-width', '1.8');
+        chev.appendChild(p);
+        btn.appendChild(chev);
+
+        const subUl = document.createElement('ul');
+        subUl.className = 'sub';
+        subs.forEach((sub) => {
+          const sLi = document.createElement('li');
+          const sA = document.createElement('a');
+          sA.href = safeHref(sub.href, '#top');
+          sA.textContent = sub.label;
+          sA.addEventListener('click', () => {
+            if (nav) nav.classList.remove('open');
+          });
+          sLi.appendChild(sA);
+          subUl.appendChild(sLi);
+        });
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const open = li.classList.toggle('open');
+          btn.setAttribute('aria-expanded', String(open));
+          $$('.has-sub', ul).forEach((other) => {
+            if (other !== li) {
+              other.classList.remove('open');
+              const ob = $('button', other);
+              if (ob) ob.setAttribute('aria-expanded', 'false');
+            }
+          });
+        });
+
+        li.append(btn, subUl);
+      } else {
+        const a = document.createElement('a');
+        a.href = safeHref(item.href, '#top');
+        a.textContent = item.label;
+        a.addEventListener('click', () => {
+          if (nav) nav.classList.remove('open');
+        });
+        li.appendChild(a);
+      }
+      ul.appendChild(li);
+    });
+  }
+
+  function renderPriceCategories(categories) {
+    const pillBox = document.getElementById('pills');
+    const accBox = document.getElementById('acc');
+    if (!pillBox || !accBox || !Array.isArray(categories) || !categories.length) return;
+
+    pillBox.replaceChildren();
+    accBox.replaceChildren();
+
+    categories.forEach((cat, idx) => {
+      const a = document.createElement('a');
+      a.className = 'qp';
+      a.href = '#p' + idx;
+      a.dataset.i = String(idx);
+      a.textContent = cat.quickLabel || cat.title || 'Раздел';
+      pillBox.appendChild(a);
+
+      const article = document.createElement('article');
+      article.className = 'acc';
+      article.id = 'p' + idx;
+      article.setAttribute('data-base', '1');
+
+      const h3 = document.createElement('h3');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'acc-h';
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-controls', 'p' + idx + 'b');
+
+      const spanT = document.createElement('span');
+      spanT.className = 'acc-t';
+      spanT.textContent = cat.title || 'Категория';
+
+      const rows = Array.isArray(cat.items) ? cat.items : [];
+      const spanCnt = document.createElement('span');
+      spanCnt.className = 'cnt';
+      spanCnt.textContent = pluralServices(rows.length);
+
+      const chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      chev.setAttribute('class', 'acc-chev');
+      chev.setAttribute('viewBox', '0 0 10 10');
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', 'M1 3l4 4 4-4');
+      p.setAttribute('fill', 'none');
+      p.setAttribute('stroke', 'currentColor');
+      p.setAttribute('stroke-width', '1.8');
+      chev.appendChild(p);
+
+      btn.append(spanT, spanCnt, chev);
+      h3.appendChild(btn);
+
+      const body = document.createElement('div');
+      body.className = 'acc-b';
+      body.id = 'p' + idx + 'b';
+      body.setAttribute('role', 'region');
+
+      const inner = document.createElement('div');
+      inner.className = 'acc-in';
+      const ul = document.createElement('ul');
+      ul.className = 'rows';
+
+      rows.forEach((row) => {
+        const li = document.createElement('li');
+        const sp = document.createElement('span');
+        sp.textContent = row.name || '';
+        const b = document.createElement('b');
+        b.textContent = row.price || '';
+        li.append(sp, b);
+        ul.appendChild(li);
+      });
+
+      inner.appendChild(ul);
+      body.appendChild(inner);
+      article.append(h3, body);
+      accBox.appendChild(article);
+    });
+  }
+
+  let rebuildGalleryFn = null;
+  let rebuildReviewsFn = null;
 
   function applyContent(data) {
     if (!data || typeof data !== 'object') return;
@@ -43,15 +284,44 @@
       setText('footer-brand', data.brandName);
     }
 
+    setText('hdr-cta-btn', data.headerCtaText);
     setText('hero-description', data.heroDescription);
     setText('hero-cta', data.heroCtaText);
+    setText('toReviews', data.heroReviewsBtnText);
+    setText('prices-heading', data.pricesHeading);
+    setText('prices-note-text', data.pricesNote);
+    setText('galEyebrow', data.galleryEyebrow);
+    setText('galTitle', data.galleryHeading);
+    setText('rvEyebrow', data.reviewsEyebrow);
+    setText('rvTitle', data.reviewsHeading);
+    if (data.reviewsMoreText) {
+      const moreEl = document.getElementById('rvMore');
+      if (moreEl) {
+        const svg = moreEl.querySelector('svg');
+        moreEl.textContent = data.reviewsMoreText + ' ';
+        if (svg) moreEl.appendChild(svg);
+      }
+    }
+    setText('about-eyebrow', data.aboutEyebrow);
     setText('about-heading', data.aboutHeading);
     setText('about-tagline', data.tagline);
     setText('about-text', data.aboutText);
+    setText('ab-end-title', data.aboutCtaHeading);
+    setText('ab-end-text', data.aboutCtaText);
+    setText('ab-end-btn', data.aboutCtaBtnText);
+    setText('ctEyebrow', data.contactsEyebrow);
+    setText('ctTitle', data.contactsHeading);
+    setText('ct-cta-btn', data.contactsCtaText);
+    setText('f-social-heading', data.footerSocialHeading);
     setText('footer-note', data.footerNote);
 
-    if (data.city) {
-      setText('footer-city', data.city);
+    if (data.footerHeadline) {
+      setText('footer-headline', data.footerHeadline);
+    } else if (data.brandName || data.city) {
+      setText(
+        'footer-headline',
+        (data.brandName || 'АВТОЦЕНТР РИАПРОМ') + ' — автосервис в г. ' + (data.city || 'Уфа'),
+      );
     }
 
     if (data.phone) {
@@ -71,6 +341,14 @@
 
     if (data.address) {
       ['hdr-addr', 'ct-addr', 'f-addr'].forEach((id) => setText(id, data.address));
+    }
+
+    if (Array.isArray(data.socialLinks)) {
+      renderSocialBlocks(data.socialLinks);
+    }
+
+    if (Array.isArray(data.navItems) && data.navItems.length) {
+      renderMainMenu(data.navItems);
     }
 
     const lines = Array.isArray(data.heroLines)
@@ -94,80 +372,184 @@
       });
     }
 
+    if (Array.isArray(data.heroRatings) && data.heroRatings.length) {
+      const rBox = document.getElementById('hero-ratings');
+      if (rBox) {
+        rBox.replaceChildren();
+        data.heroRatings.forEach((rat) => {
+          const li = document.createElement('li');
+          if (rat.kind === 'dot') {
+            const dot = document.createElement('span');
+            dot.className = 'dot';
+            li.appendChild(dot);
+          } else {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('class', 'star on');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            p.setAttribute('d', 'M12 1.5l3.2 7 7.6.8-5.7 5.1 1.6 7.5L12 18l-6.7 3.9 1.6-7.5L1.2 9.3l7.6-.8z');
+            svg.appendChild(p);
+            li.appendChild(svg);
+          }
+          const span = document.createElement('span');
+          span.appendChild(document.createTextNode(rat.textBefore || ''));
+          const a = document.createElement('a');
+          a.href = safeHref(rat.href, '#contacts');
+          a.textContent = rat.linkText || '';
+          span.appendChild(a);
+          li.appendChild(span);
+          rBox.appendChild(li);
+        });
+      }
+    }
+
+    if (Array.isArray(data.priceCategories) && data.priceCategories.length) {
+      renderPriceCategories(data.priceCategories);
+    }
+
+    if (Array.isArray(data.galleryItems) && data.galleryItems.length) {
+      PHOTOS = data.galleryItems.map((item) => ({
+        src: safeImgSrc(item.src),
+        icon: item.icon || 'car',
+        title: item.title || '',
+        text: item.text || ''
+      }));
+      if (rebuildGalleryFn) rebuildGalleryFn();
+    }
+
+    if (Array.isArray(data.reviewItems) && data.reviewItems.length) {
+      REVIEWS = data.reviewItems.map((item) => ({
+        name: item.name || '',
+        car: item.car || '',
+        from: item.from || '',
+        src: safeImgSrc(item.src),
+        icon: item.icon || 'car',
+        text: item.text || ''
+      }));
+      if (rebuildReviewsFn) rebuildReviewsFn();
+    }
+
     if (Array.isArray(data.metrics) && data.metrics.length > 0) {
       setText('ab-badge-val', data.metrics[0].value);
       setText('ab-badge-lbl', data.metrics[0].label);
     }
 
-    const accBox = document.getElementById('acc');
-    if (accBox && Array.isArray(data.services)) {
-      $$('[data-custom-acc="1"]', accBox).forEach((node) => node.remove());
-      data.services.forEach((srv, idx) => {
-        if (!srv || srv.published === false) return;
-        const isDefault = DEFAULT_TITLES.includes(srv.title) && idx < DEFAULT_TITLES.length;
-        if (isDefault && (!srv.summary || srv.id.startsWith('srv-'))) {
-          const matchingDefault = $$('.acc[data-base="1"]', accBox).find((el) => {
-            const titleEl = $('.acc-t', el);
-            return titleEl && titleEl.textContent === srv.title;
+    if (Array.isArray(data.aboutBadgeTags)) {
+      const bTags = document.getElementById('ab-badge-tags');
+      if (bTags) {
+        bTags.replaceChildren();
+        data.aboutBadgeTags.forEach((tag) => {
+          if (!tag || !String(tag).trim()) return;
+          const li = document.createElement('li');
+          li.textContent = String(tag);
+          bTags.appendChild(li);
+        });
+      }
+    }
+
+    if (Array.isArray(data.aboutCards) && data.aboutCards.length) {
+      const abGrid = document.getElementById('ab-grid');
+      if (abGrid) {
+        abGrid.replaceChildren();
+        data.aboutCards.forEach((card) => {
+          const art = document.createElement('article');
+          art.className = 'ab-card';
+          const num = document.createElement('div');
+          num.className = 'ab-num';
+          num.textContent = card.number || '';
+          const h3 = document.createElement('h3');
+          h3.textContent = card.title || '';
+          art.append(num, h3);
+
+          const paras = Array.isArray(card.paragraphs) ? card.paragraphs : [];
+          paras.forEach((pText, pIdx) => {
+            if (!pText) return;
+            const p = document.createElement('p');
+            p.textContent = pText;
+            art.appendChild(p);
+            if (pIdx === 0 && Array.isArray(card.tags) && card.tags.length) {
+              const tBox = document.createElement('div');
+              tBox.className = 'tags';
+              card.tags.forEach((tg) => {
+                if (!tg) return;
+                const s = document.createElement('span');
+                s.textContent = tg;
+                tBox.appendChild(s);
+              });
+              art.appendChild(tBox);
+            }
           });
-          if (matchingDefault) return;
+
+          if (Array.isArray(card.bullets) && card.bullets.length) {
+            const ul = document.createElement('ul');
+            ul.className = 'checks';
+            card.bullets.forEach((bText) => {
+              if (!bText) return;
+              const li = document.createElement('li');
+              li.textContent = bText;
+              ul.appendChild(li);
+            });
+            art.appendChild(ul);
+          }
+
+          abGrid.appendChild(art);
+        });
+      }
+    }
+
+    if (data.mapEmbedUrl) {
+      const mapEl = document.getElementById('ct-map-iframe');
+      const safeMap = safeHref(data.mapEmbedUrl, '');
+      if (mapEl && (safeMap.startsWith('https://') || safeMap.startsWith('http://'))) {
+        if (mapEl.getAttribute('src') !== safeMap) {
+          mapEl.setAttribute('src', safeMap);
         }
-        const cid = 'pc-' + idx;
-        const article = document.createElement('article');
-        article.className = 'acc open';
-        article.id = cid;
-        article.setAttribute('data-custom-acc', '1');
+      }
+    }
 
-        const h3 = document.createElement('h3');
-        const btn = document.createElement('button');
-        btn.className = 'acc-h';
-        btn.type = 'button';
-        btn.setAttribute('aria-expanded', 'true');
-        btn.setAttribute('aria-controls', cid + 'b');
+    if (data.mapOrgUrl) {
+      const mapOrg = document.getElementById('ct-map-link');
+      const safeOrg = safeHref(data.mapOrgUrl, '');
+      if (mapOrg && (safeOrg.startsWith('https://') || safeOrg.startsWith('http://'))) {
+        mapOrg.setAttribute('href', safeOrg);
+      }
+    }
 
-        const spanT = document.createElement('span');
-        spanT.className = 'acc-t';
-        spanT.textContent = srv.title || 'Услуга';
-
-        const spanCnt = document.createElement('span');
-        spanCnt.className = 'cnt';
-        spanCnt.textContent = srv.priceLabel || srv.category || 'По запросу';
-
-        const chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        chev.setAttribute('class', 'acc-chev');
-        chev.setAttribute('viewBox', '0 0 10 10');
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', 'M1 3l4 4 4-4');
-        path.setAttribute('fill', 'none');
-        path.setAttribute('stroke', 'currentColor');
-        path.setAttribute('stroke-width', '1.8');
-        chev.appendChild(path);
-
-        btn.append(spanT, spanCnt, chev);
-        h3.appendChild(btn);
-
-        const bodyWrap = document.createElement('div');
-        bodyWrap.className = 'acc-b';
-        bodyWrap.id = cid + 'b';
-        bodyWrap.setAttribute('role', 'region');
-
-        const inner = document.createElement('div');
-        inner.className = 'acc-in';
-        const ul = document.createElement('ul');
-        ul.className = 'rows';
-        const li = document.createElement('li');
-        const sp = document.createElement('span');
-        sp.textContent = srv.summary || srv.category || '';
-        const b = document.createElement('b');
-        b.textContent = srv.priceLabel || '';
-        li.append(sp, b);
-        ul.appendChild(li);
-        inner.appendChild(ul);
-        bodyWrap.appendChild(inner);
-
-        article.append(h3, bodyWrap);
-        accBox.prepend(article);
-      });
+    if (Array.isArray(data.footerColumns) && data.footerColumns.length) {
+      const fcols = document.getElementById('fcols');
+      if (fcols) {
+        fcols.replaceChildren();
+        data.footerColumns.forEach((col) => {
+          const wrap = document.createElement('div');
+          const h3 = document.createElement('h3');
+          h3.textContent = col.title || '';
+          const ul = document.createElement('ul');
+          const links = Array.isArray(col.links) ? col.links : [];
+          links.forEach((lnk) => {
+            if (!lnk || !lnk.label) return;
+            const li = document.createElement('li');
+            if (lnk.action === 'calc' || lnk.action === 'live') {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'flink';
+              btn.dataset.open = lnk.action;
+              btn.textContent = lnk.label;
+              btn.addEventListener('click', () => openModal(lnk.action));
+              li.appendChild(btn);
+            } else {
+              const a = document.createElement('a');
+              a.href = safeHref(lnk.href, '#top');
+              a.textContent = lnk.label;
+              const matchP = /^#p(\d+)$/.exec(a.getAttribute('href') || '');
+              if (matchP) a.dataset.p = matchP[1];
+              li.appendChild(a);
+            }
+            ul.appendChild(li);
+          });
+          wrap.append(h3, ul);
+          fcols.appendChild(wrap);
+        });
+      }
     }
   }
 
@@ -193,26 +575,27 @@
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  /* выпадающие меню: клик (тач) + hover (десктоп) */
-  const items = $$('.has-sub');
-  const closeAll = (except) => items.forEach((li) => {
-    if (li !== except) {
-      li.classList.remove('open');
-      const btn = $('button', li);
-      if (btn) btn.setAttribute('aria-expanded', 'false');
-    }
-  });
-  items.forEach((li) => {
+  /* выпадающие меню */
+  const closeAllMenuSubs = (except) => {
+    $$('.has-sub').forEach((li) => {
+      if (li !== except) {
+        li.classList.remove('open');
+        const btn = $('button', li);
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  };
+  $$('.has-sub').forEach((li) => {
     const b = $('button', li);
     if (!b) return;
     b.addEventListener('click', (e) => {
       e.stopPropagation();
       const open = li.classList.toggle('open');
       b.setAttribute('aria-expanded', String(open));
-      closeAll(li);
+      closeAllMenuSubs(li);
     });
   });
-  document.addEventListener('click', () => closeAll());
+  document.addEventListener('click', () => closeAllMenuSubs());
 
   /* бургер */
   const nav = $('#nav'), burger = $('#burger');
@@ -244,7 +627,7 @@
   $$('[data-open]').forEach((b) => b.addEventListener('click', () => openModal(b.dataset.open)));
   $$('[data-close]').forEach((b) => b.addEventListener('click', closeModal));
   $$('.modal').forEach((m) => m.addEventListener('mousedown', (e) => { if (e.target === m) closeModal(); }));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); closeAll(); } });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); closeAllMenuSubs(); } });
   $$('[data-map]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
     const contacts = $('#contacts');
@@ -319,9 +702,6 @@
       if (rv) rv.scrollIntoView({ behavior: 'smooth' });
     });
   }
-  $$('.nav a[href^="#"]').forEach((a) => a.addEventListener('click', () => {
-    if (nav) nav.classList.remove('open');
-  }));
 
   /* ---------- цены ---------- */
   const accBox = $('#acc'), pillBox = $('#pills');
@@ -397,14 +777,6 @@
   }
 
   /* ---------- фотогалерея ---------- */
-  const PHOTOS = [
-    { src: '', icon: 'car',    title: 'Зона приёмки',        text: 'Встречаем, осматриваем авто и согласуем работы' },
-    { src: '', icon: 'lift',   title: 'Посты ремонта',       text: 'Подъёмники и профессиональное оборудование' },
-    { src: '', icon: 'wrench', title: 'Ремонт двигателей',   text: 'Диагностика и капитальный ремонт двигателей' },
-    { src: '', icon: 'car',    title: 'Мастера за работой',  text: 'Узкопрофильные специалисты с аттестацией' },
-    { src: '', icon: 'tire',   title: 'Сход-развал',         text: 'Компьютерный стенд регулировки углов' },
-    { src: '', icon: 'parts',  title: 'Ремонт ходовой',      text: 'Подвеска, рулевое управление, тормозная система' }
-  ];
   const GAL_ICONS = {
     car:   '<path d="M-90 20h180M-80 20l12-34c3-8 9-12 17-12h62c8 0 14 4 19 11l17 21c10 2 15 7 15 14v0"/><circle cx="-50" cy="24" r="14"/><circle cx="52" cy="24" r="14"/>',
     lift:  '<path d="M-80 60h160M-60 60V-50M60 60V-50M-60 -50h120M-60 -20h120"/><path d="M-40 -20l8-22h64l8 22"/>',
@@ -420,26 +792,61 @@
       '<rect width="800" height="600" fill="url(#g)"/>' +
       '<circle cx="700" cy="60" r="260" fill="url(#r)"/>' +
       '<circle cx="90" cy="540" r="140" fill="#fff" fill-opacity=".05"/>' +
-      '<g transform="translate(400 270) scale(1.7)" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' + GAL_ICONS[icon] + '</g>' +
+      '<g transform="translate(400 270) scale(1.7)" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' + (GAL_ICONS[icon] || GAL_ICONS.car) + '</g>' +
       '<rect x="300" y="470" width="200" height="5" rx="2.5" fill="#e01e1e"/></svg>';
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   };
 
   const galTrack = $('#galTrack'), galView = $('#galView'), galDots = $('#galDots'), galBar = $('#galBar'), galRoot = $('#gallery');
   if (galTrack && galView && galDots && galBar && galRoot) {
-    const N = PHOTOS.length, DELAY = 4000;
-    PHOTOS.forEach((p, i) => { p.img = p.src || galArt(p.icon, i); });
-    galTrack.innerHTML = PHOTOS.map((p, i) =>
-      '<button class="gal-slide" type="button" data-i="' + i + '" aria-label="Увеличить фото: ' + p.title + '">' +
-      '<img src="' + p.img + '" alt="' + p.title + '" width="800" height="600" loading="lazy" decoding="async" draggable="false">' +
-      '<span class="gal-zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8v6M8 11h6"/></svg></span>' +
-      '<span class="gal-cap">' + p.title + '<small>' + p.text + '</small></span>' +
-      '</button>'
-    ).join('');
-
+    const DELAY = 4000;
     let idx = 0, playing = true, hold = 0, timer = null;
     const pv = () => +getComputedStyle(galView).getPropertyValue('--pv') || 1;
-    const maxIdx = () => Math.max(0, N - pv());
+    const maxIdx = () => Math.max(0, PHOTOS.length - pv());
+
+    const populateGallerySlides = () => {
+      galTrack.replaceChildren();
+      PHOTOS.forEach((p, i) => {
+        p.img = safeImgSrc(p.src) || galArt(p.icon, i);
+        const btn = document.createElement('button');
+        btn.className = 'gal-slide';
+        btn.type = 'button';
+        btn.dataset.i = String(i);
+        btn.setAttribute('aria-label', 'Увеличить фото: ' + (p.title || 'Фото'));
+
+        const img = document.createElement('img');
+        img.src = p.img;
+        img.alt = p.title || '';
+        img.width = 800;
+        img.height = 600;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.draggable = false;
+
+        const zoom = document.createElement('span');
+        zoom.className = 'gal-zoom';
+        zoom.setAttribute('aria-hidden', 'true');
+        const zSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        zSvg.setAttribute('viewBox', '0 0 24 24');
+        const zC = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        zC.setAttribute('cx', '11'); zC.setAttribute('cy', '11'); zC.setAttribute('r', '6.5');
+        const zP = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        zP.setAttribute('d', 'M16 16l4.5 4.5M11 8v6M8 11h6');
+        zSvg.append(zC, zP);
+        zoom.appendChild(zSvg);
+
+        const cap = document.createElement('span');
+        cap.className = 'gal-cap';
+        cap.appendChild(document.createTextNode(p.title || ''));
+        const small = document.createElement('small');
+        small.textContent = p.text || '';
+        cap.appendChild(small);
+
+        btn.append(img, zoom, cap);
+        galTrack.appendChild(btn);
+      });
+    };
+
     const buildDots = () => {
       galDots.replaceChildren();
       for (let i = 0; i <= maxIdx(); i++) {
@@ -463,10 +870,18 @@
     };
     const restart = () => {
       clearTimeout(timer); anim();
-      if (playing && !hold) timer = setTimeout(() => { go(idx + 1); restart(); }, DELAY);
+      if (playing && !hold && PHOTOS.length > 0) timer = setTimeout(() => { go(idx + 1); restart(); }, DELAY);
     };
     const pause = () => { hold++; clearTimeout(timer); anim(); };
     const resume = () => { hold = Math.max(0, hold - 1); if (!hold) restart(); };
+
+    rebuildGalleryFn = () => {
+      idx = 0;
+      populateGallerySlides();
+      buildDots();
+      render();
+      restart();
+    };
 
     $('#galNext')?.addEventListener('click', () => { go(idx + 1); restart(); });
     $('#galPrev')?.addEventListener('click', () => { go(idx - 1); restart(); });
@@ -519,17 +934,20 @@
     const lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap'), lbN = $('#lbN');
     let cur = 0, opener = null;
     const show = (i) => {
-      cur = (i + N) % N; const p = PHOTOS[cur];
-      if (lbImg) { lbImg.src = p.img; lbImg.alt = p.title; }
+      const N = PHOTOS.length || 1;
+      cur = ((i % N) + N) % N;
+      const p = PHOTOS[cur];
+      if (!p) return;
+      if (lbImg) { lbImg.src = p.img || galArt(p.icon, cur); lbImg.alt = p.title || ''; }
       if (lbCap) {
         const small = document.createElement('small');
-        small.textContent = p.text;
-        lbCap.replaceChildren(document.createTextNode(p.title), small);
+        small.textContent = p.text || '';
+        lbCap.replaceChildren(document.createTextNode(p.title || ''), small);
       }
       if (lbN) lbN.textContent = (cur + 1) + ' / ' + N;
     };
     const openLb = (i) => {
-      if (!lb) return;
+      if (!lb || !PHOTOS.length) return;
       opener = document.activeElement; show(i);
       lb.classList.add('show'); lb.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden'; pause();
@@ -569,24 +987,10 @@
 
     let lastPv = pv();
     addEventListener('resize', () => { const n = pv(); if (n !== lastPv) { lastPv = n; buildDots(); go(Math.min(idx, maxIdx())); restart(); } });
-    buildDots(); render(); restart();
+    rebuildGalleryFn();
   }
 
   /* ---------- отзывы ---------- */
-  const REVIEWS = [
-    { name: 'Александр', car: 'BMW', src: '', icon: 'tire', from: 'Яндекс',
-      text: 'Отличное отношение к клиентам, человеческий подход к решению проблемы, адекватная стоимость ремонта. Мастер-приёмщик и механик Сергей — спасибо за решённую проблему с ремонтом и сход-развалом. Рекомендую сервис к посещению.' },
-    { name: 'Артём', car: 'Porsche Macan', src: '', icon: 'lift', from: '2ГИС',
-      text: 'Неоднократно бывал в этом сервисе. Высокая компетентность мастеров и качество, которое я получаю по ремонту автомобиля, сопоставимы с дилерским. Мастер знает и умеет от ремонта электрики до разбора мотора и коробки, всегда подскажет, что нужно делать срочно, а что можно отложить.' },
-    { name: 'Виталий', car: 'Lada Granta Sport', src: '', icon: 'car', from: 'Яндекс',
-      text: 'Обращаюсь уже не первый раз и каждый раз остаюсь доволен качеством обслуживания. Хочу отметить администратора — он всегда готов помочь в решении любых вопросов. Каждый этап ремонта на связи с клиентом. Свою машину доверяю только им.' },
-    { name: 'Марина', car: 'Kia Rio', src: '', icon: 'tire', from: '2ГИС',
-      text: 'Делали ремонт ходовой: меняли рычаги и стойки стабилизатора. Показали старые детали, объяснили, что именно изношено. Сроки выдержали, о каждом этапе предупреждали по телефону.' },
-    { name: 'Ильдар', car: 'Toyota Camry', src: '', icon: 'wrench', from: 'Яндекс',
-      text: 'Приехал на плановое ТО. Сделали быстро, показали замененные детали, объяснили, что стоит поменять в ближайшее время, а что подождёт. Без навязывания лишнего — это дорогого стоит.' },
-    { name: 'Екатерина', car: 'Hyundai Solaris', src: '', icon: 'wrench', from: '2ГИС',
-      text: 'Обращалась с ремонтом двигателя. Мастер сразу назвал причину неисправности и точную стоимость, гарантию на работы дали письменно. Машина работает как новая, обязательно вернусь.' }
-  ];
   const RV_ICONS = {
     car:   '<path d="M-90 20h180M-80 20l12-34c3-8 9-12 17-12h62c8 0 14 4 19 11l17 21c10 2 15 7 15 14"/><circle cx="-50" cy="24" r="14"/><circle cx="52" cy="24" r="14"/>',
     lift:  '<path d="M-80 60h160M-60 60V-50M60 60V-50M-60 -50h120M-60 -20h120"/><path d="M-40 -20l8-22h64l8 22"/>',
@@ -595,44 +999,99 @@
   };
   const rvArt = (icon, i) => {
     const c = [['#0a2f4d','#143d63'],['#07263d','#1b4a73'],['#0c3556','#07263d']][i % 3];
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient><radialGradient id="r"><stop offset="0" stop-color="#e01e1e" stop-opacity=".5"/><stop offset="1" stop-color="#e01e1e" stop-opacity="0"/></radialGradient></defs><rect width="800" height="500" fill="url(#g)"/><circle cx="720" cy="40" r="240" fill="url(#r)"/><g transform="translate(400 230) scale(1.6)" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' + RV_ICONS[icon] + '</g></svg>';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient><radialGradient id="r"><stop offset="0" stop-color="#e01e1e" stop-opacity=".5"/><stop offset="1" stop-color="#e01e1e" stop-opacity="0"/></radialGradient></defs><rect width="800" height="500" fill="url(#g)"/><circle cx="720" cy="40" r="240" fill="url(#r)"/><g transform="translate(400 230) scale(1.6)" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' + (RV_ICONS[icon] || RV_ICONS.car) + '</g></svg>';
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   };
-  const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.5l3.2 7 7.6.8-5.7 5.1 1.6 7.5L12 18l-6.7 3.9 1.6-7.5L1.2 9.3l7.6-.8z"/></svg>';
-  const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function createStarSvg() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M12 1.5l3.2 7 7.6.8-5.7 5.1 1.6 7.5L12 18l-6.7 3.9 1.6-7.5L1.2 9.3l7.6-.8z');
+    svg.appendChild(path);
+    return svg;
+  }
 
   const rvView = $('#rvView'), rvTrack = $('#rvTrack'), rvDots = $('#rvDots'), rvRoot = $('#reviews');
   if (rvView && rvTrack && rvDots && rvRoot) {
-    const N = REVIEWS.length, DELAY = 6000;
-    rvTrack.innerHTML = REVIEWS.map((r, i) =>
-      '<article class="rv-card">' +
-      '<div class="rv-ph"><img src="' + (r.src || rvArt(r.icon, i)) + '" alt="' + esc(r.car) + '" width="800" height="500" loading="lazy" decoding="async" draggable="false"><span class="rv-src">' + esc(r.from) + '</span></div>' +
-      '<div class="rv-body"><div class="rv-top"><h3 class="rv-name">' + esc(r.name) + '</h3><div class="rv-stars" role="img" aria-label="Оценка 5 из 5">' + STAR.repeat(5) + '</div></div>' +
-      '<p class="rv-car">' + esc(r.car) + '</p><p class="rv-t" id="rvt' + i + '">' + esc(r.text) + '</p>' +
-      '<button class="rv-tog" type="button" aria-expanded="false" aria-controls="rvt' + i + '" hidden>Читать полностью</button></div></article>'
-    ).join('');
-
-    const cards = [...rvTrack.children];
-    const measure = () => cards.forEach((c) => {
-      const t = c.querySelector('.rv-t'), b = c.querySelector('.rv-tog');
-      if (!t || !b) return;
-      if (c.classList.contains('open')) { b.hidden = false; return; }
-      b.hidden = t.scrollHeight <= t.clientHeight + 1;
-    });
-    cards.forEach((c) => {
-      const tog = c.querySelector('.rv-tog');
-      if (!tog) return;
-      tog.addEventListener('click', (e) => {
-        const o = c.classList.toggle('open');
-        e.currentTarget.textContent = o ? 'Свернуть' : 'Читать полностью';
-        e.currentTarget.setAttribute('aria-expanded', String(o));
-      });
-    });
-
+    const DELAY = 6000;
     let idx = 0, hold = 0, timer = null, hov = false, foc = false, vis = true, pausedBy = false;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const pv = () => +getComputedStyle(rvView).getPropertyValue('--pv') || 1;
-    const maxIdx = () => Math.max(0, N - pv());
+    const maxIdx = () => Math.max(0, REVIEWS.length - pv());
+
+    const measure = () => {
+      [...rvTrack.children].forEach((c) => {
+        const t = c.querySelector('.rv-t'), b = c.querySelector('.rv-tog');
+        if (!t || !b) return;
+        if (c.classList.contains('open')) { b.hidden = false; return; }
+        b.hidden = t.scrollHeight <= t.clientHeight + 1;
+      });
+    };
+
+    const populateReviews = () => {
+      rvTrack.replaceChildren();
+      REVIEWS.forEach((r, i) => {
+        const art = document.createElement('article');
+        art.className = 'rv-card';
+
+        const ph = document.createElement('div');
+        ph.className = 'rv-ph';
+        const img = document.createElement('img');
+        img.src = safeImgSrc(r.src) || rvArt(r.icon, i);
+        img.alt = r.car || '';
+        img.width = 800;
+        img.height = 500;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.draggable = false;
+        const srcTag = document.createElement('span');
+        srcTag.className = 'rv-src';
+        srcTag.textContent = r.from || '';
+        ph.append(img, srcTag);
+
+        const body = document.createElement('div');
+        body.className = 'rv-body';
+        const top = document.createElement('div');
+        top.className = 'rv-top';
+        const h3 = document.createElement('h3');
+        h3.className = 'rv-name';
+        h3.textContent = r.name || '';
+        const stars = document.createElement('div');
+        stars.className = 'rv-stars';
+        stars.setAttribute('role', 'img');
+        stars.setAttribute('aria-label', 'Оценка 5 из 5');
+        for (let s = 0; s < 5; s++) stars.appendChild(createStarSvg());
+        top.append(h3, stars);
+
+        const carP = document.createElement('p');
+        carP.className = 'rv-car';
+        carP.textContent = r.car || '';
+
+        const textP = document.createElement('p');
+        textP.className = 'rv-t';
+        textP.id = 'rvt' + i;
+        textP.textContent = r.text || '';
+
+        const tog = document.createElement('button');
+        tog.className = 'rv-tog';
+        tog.type = 'button';
+        tog.setAttribute('aria-expanded', 'false');
+        tog.setAttribute('aria-controls', 'rvt' + i);
+        tog.hidden = true;
+        tog.textContent = 'Читать полностью';
+        tog.addEventListener('click', () => {
+          const o = art.classList.toggle('open');
+          tog.textContent = o ? 'Свернуть' : 'Читать полностью';
+          tog.setAttribute('aria-expanded', String(o));
+        });
+
+        body.append(top, carP, textP, tog);
+        art.append(ph, body);
+        rvTrack.appendChild(art);
+      });
+    };
+
     const buildDots = () => {
       rvDots.replaceChildren();
       for (let i = 0; i <= maxIdx(); i++) {
@@ -648,10 +1107,19 @@
       [...rvDots.children].forEach((d, i) => d.classList.toggle('on', i === idx));
     };
     const go = (i) => { const m = maxIdx(); idx = i > m ? 0 : i < 0 ? m : i; render(); };
-    const restart = () => { clearTimeout(timer); if (!reduce && !hold) timer = setTimeout(() => { go(idx + 1); restart(); }, DELAY); };
+    const restart = () => { clearTimeout(timer); if (!reduce && !hold && REVIEWS.length > 0) timer = setTimeout(() => { go(idx + 1); restart(); }, DELAY); };
     const pause = () => { hold++; clearTimeout(timer); };
     const resume = () => { hold = Math.max(0, hold - 1); if (!hold) restart(); };
     const sync = () => { const want = hov || foc || !vis; if (want && !pausedBy) { pausedBy = true; pause(); } else if (!want && pausedBy) { pausedBy = false; resume(); } };
+
+    rebuildReviewsFn = () => {
+      idx = 0;
+      populateReviews();
+      buildDots();
+      render();
+      restart();
+      measure();
+    };
 
     rvView.addEventListener('mouseenter', () => { hov = true; sync(); });
     rvView.addEventListener('mouseleave', () => { hov = false; sync(); });
@@ -691,8 +1159,7 @@
       if (n !== lastPv) { lastPv = n; buildDots(); go(Math.min(idx, maxIdx())); restart(); }
       measure();
     });
-    buildDots(); render(); restart();
-    measure();
+    rebuildReviewsFn();
     addEventListener('load', measure);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   }

@@ -54,7 +54,7 @@
         <div class="toolbar">
           <div>
             <h1>Редактор публичного сайта</h1>
-            <p class="muted">Изменения будут сохранены в <code>site/data/content.json</code></p>
+            <p class="muted">Изменения сохраняются в <code>site/data/content.json</code></p>
           </div>
           <div class="toolbar-actions">
             <button type="button" id="reload-btn" class="btn-secondary">Обновить из GitHub</button>
@@ -64,91 +64,349 @@
 
         <p id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></p>
 
-        <div class="editor-grid">
-          <div class="panel">
-            <h2>Основная информация</h2>
-            <div class="form-grid">
-              <label class="field">
-                <span>Название бренда</span>
-                <input type="text" id="ed-brandName" />
-              </label>
-              <label class="field">
-                <span>Подзаголовок (над заголовком)</span>
-                <input type="text" id="ed-tagline" />
-              </label>
-              <label class="field">
-                <span>Заголовок первого экрана</span>
-                <input type="text" id="ed-heroTitle" />
-              </label>
-              <label class="field">
-                <span>Описание первого экрана</span>
-                <textarea id="ed-heroDescription" rows="3"></textarea>
-              </label>
-              <label class="field">
-                <span>Текст основной кнопки</span>
-                <input type="text" id="ed-heroCtaText" />
-              </label>
-              <label class="field">
-                <span>Цветовой акцент</span>
-                <select id="ed-accentTheme">
-                  <option value="terracotta">Фирменный красный</option>
-                  <option value="cobalt">Глубокий синий</option>
-                  <option value="emerald">Изумрудный</option>
-                  <option value="slate">Графит</option>
-                </select>
-              </label>
+        <div class="workspace-shell">
+          <!-- Левое меню -->
+          <aside class="sidebar panel" aria-label="Разделы сайта">
+            <div class="sidebar-label">Структура сайта</div>
+            <nav class="sidebar-nav">
+              <button type="button" class="nav-btn is-active" data-sec="header">1) Шапка</button>
+              <button type="button" class="nav-btn" data-sec="menu">2) Главное меню</button>
+
+              <div class="nav-group">
+                <button type="button" class="nav-group-toggle" id="home-toggle" aria-expanded="true">
+                  <span>3) Главная страница</span>
+                  <span class="chev" aria-hidden="true">▾</span>
+                </button>
+                <div class="nav-sublist" id="home-sublist">
+                  <button type="button" class="nav-subbtn" data-sec="home-banner">Баннер</button>
+                  <button type="button" class="nav-subbtn" data-sec="home-prices">Цены на ремонт</button>
+                  <button type="button" class="nav-subbtn" data-sec="home-gallery">Фотогалерея</button>
+                  <button type="button" class="nav-subbtn" data-sec="home-reviews">Отзывы</button>
+                  <button type="button" class="nav-subbtn" data-sec="home-about">О нас</button>
+                  <button type="button" class="nav-subbtn" data-sec="home-contacts">Контакты</button>
+                </div>
+              </div>
+
+              <button type="button" class="nav-btn" data-sec="footer">4) Футер</button>
+            </nav>
+          </aside>
+
+          <!-- Правое окно -->
+          <div class="editor-window panel">
+            <!-- 1) Шапка -->
+            <div class="sec-pane" data-pane="header">
+              <div class="pane-head">
+                <h2>1) Шапка сайта</h2>
+                <p class="muted">Телефон, режим работы, адрес, кнопка в шапке и ссылки на соц. сети.</p>
+              </div>
+              <div class="form-grid two-col">
+                <label class="field">
+                  <span>Телефон</span>
+                  <input type="tel" id="ed-phone" />
+                </label>
+                <label class="field">
+                  <span>Режим работы</span>
+                  <input type="text" id="ed-hours" />
+                </label>
+                <label class="field span-2">
+                  <span>Адрес</span>
+                  <input type="text" id="ed-address" />
+                </label>
+                <label class="field span-2">
+                  <span>Текст кнопки в шапке</span>
+                  <input type="text" id="ed-headerCtaText" />
+                </label>
+              </div>
+              <div class="subblock">
+                <div class="subblock-head">
+                  <h3>Соц. сети и мессенджеры</h3>
+                  <button type="button" id="add-social-btn" class="btn-secondary btn-sm">+ Добавить соц. сеть</button>
+                </div>
+                <div id="social-list" class="stack-list"></div>
+              </div>
+            </div>
+
+            <!-- 2) Главное меню -->
+            <div class="sec-pane" data-pane="menu" hidden>
+              <div class="pane-head pane-head-flex">
+                <div>
+                  <h2>2) Главное меню</h2>
+                  <p class="muted">Пункты меню навигации и выпадающие подпункты.</p>
+                </div>
+                <button type="button" id="add-nav-btn" class="btn-secondary btn-sm">+ Добавить пункт</button>
+              </div>
+              <div id="nav-list" class="stack-list"></div>
+            </div>
+
+            <!-- 3.1) Баннер -->
+            <div class="sec-pane" data-pane="home-banner" hidden>
+              <div class="pane-head">
+                <h2>Главная страница — Баннер</h2>
+                <p class="muted">Название бренда, направления, рейтинги, форма заявки и цвет акцента.</p>
+              </div>
+              <div class="form-grid two-col">
+                <label class="field">
+                  <span>Название бренда</span>
+                  <input type="text" id="ed-brandName" />
+                </label>
+                <label class="field">
+                  <span>Цветовой акцент</span>
+                  <select id="ed-accentTheme">
+                    <option value="terracotta">Фирменный красный</option>
+                    <option value="cobalt">Глубокий синий</option>
+                    <option value="emerald">Изумрудный</option>
+                    <option value="slate">Графит</option>
+                  </select>
+                </label>
+                <label class="field span-2">
+                  <span>Строки заголовка на баннере (по одной в строке)</span>
+                  <textarea id="ed-heroLines" rows="3"></textarea>
+                </label>
+                <label class="field">
+                  <span>Заголовок формы звонка</span>
+                  <input type="text" id="ed-heroDescription" />
+                </label>
+                <label class="field">
+                  <span>Текст кнопки звонка</span>
+                  <input type="text" id="ed-heroCtaText" />
+                </label>
+                <label class="field span-2">
+                  <span>Текст зелёной кнопки под рейтингами</span>
+                  <input type="text" id="ed-heroReviewsBtnText" />
+                </label>
+              </div>
+              <div class="subblock">
+                <div class="subblock-head">
+                  <h3>Рейтинги на баннере</h3>
+                  <button type="button" id="add-rating-btn" class="btn-secondary btn-sm">+ Добавить рейтинг</button>
+                </div>
+                <div id="ratings-list" class="stack-list"></div>
+              </div>
+            </div>
+
+            <!-- 3.2) Цены на ремонт -->
+            <div class="sec-pane" data-pane="home-prices" hidden>
+              <div class="pane-head">
+                <h2>Главная страница — Цены на ремонт</h2>
+                <p class="muted">Быстрые ссылки и услуги по категориям прайс-листа.</p>
+              </div>
+              <div class="form-grid two-col">
+                <label class="field">
+                  <span>Заголовок раздела</span>
+                  <input type="text" id="ed-pricesHeading" />
+                </label>
+                <label class="field">
+                  <span>Примечание под быстрыми ссылками</span>
+                  <input type="text" id="ed-pricesNote" />
+                </label>
+              </div>
+              <div class="subblock">
+                <div class="subblock-head">
+                  <h3>Категории быстрых ссылок</h3>
+                  <button type="button" id="add-price-cat-btn" class="btn-secondary btn-sm">+ Добавить категорию</button>
+                </div>
+                <div id="price-cat-tabs" class="cat-tabs"></div>
+                <div id="price-cat-editor" class="item-card"></div>
+              </div>
+            </div>
+
+            <!-- 3.3) Фотогалерея -->
+            <div class="sec-pane" data-pane="home-gallery" hidden>
+              <div class="pane-head pane-head-flex">
+                <div>
+                  <h2>Главная страница — Фотогалерея</h2>
+                  <p class="muted">Заголовки блока и слайды фотогалереи.</p>
+                </div>
+                <button type="button" id="add-gallery-btn" class="btn-secondary btn-sm">+ Добавить фото</button>
+              </div>
+              <div class="form-grid two-col" style="margin-bottom:16px">
+                <label class="field">
+                  <span>Надзаголовок</span>
+                  <input type="text" id="ed-galleryEyebrow" />
+                </label>
+                <label class="field">
+                  <span>Заголовок раздела</span>
+                  <input type="text" id="ed-galleryHeading" />
+                </label>
+              </div>
+              <div id="gallery-list" class="stack-list"></div>
+            </div>
+
+            <!-- 3.4) Отзывы -->
+            <div class="sec-pane" data-pane="home-reviews" hidden>
+              <div class="pane-head pane-head-flex">
+                <div>
+                  <h2>Главная страница — Отзывы</h2>
+                  <p class="muted">Отзывы клиентов на главной странице.</p>
+                </div>
+                <button type="button" id="add-review-btn" class="btn-secondary btn-sm">+ Добавить отзыв</button>
+              </div>
+              <div class="form-grid two-col" style="margin-bottom:16px">
+                <label class="field">
+                  <span>Надзаголовок</span>
+                  <input type="text" id="ed-reviewsEyebrow" />
+                </label>
+                <label class="field">
+                  <span>Заголовок раздела</span>
+                  <input type="text" id="ed-reviewsHeading" />
+                </label>
+                <label class="field span-2">
+                  <span>Текст ссылки «Больше отзывов»</span>
+                  <input type="text" id="ed-reviewsMoreText" />
+                </label>
+              </div>
+              <div id="reviews-list" class="stack-list"></div>
+            </div>
+
+            <!-- 3.5) О нас -->
+            <div class="sec-pane" data-pane="home-about" hidden>
+              <div class="pane-head">
+                <h2>Главная страница — О нас</h2>
+                <p class="muted">Описание компании, бейдж с годом работы и три карточки преимуществ.</p>
+              </div>
+              <div class="form-grid two-col">
+                <label class="field">
+                  <span>Надзаголовок</span>
+                  <input type="text" id="ed-aboutEyebrow" />
+                </label>
+                <label class="field">
+                  <span>Заголовок «О нас»</span>
+                  <input type="text" id="ed-aboutHeading" />
+                </label>
+                <label class="field span-2">
+                  <span>Вводный абзац</span>
+                  <input type="text" id="ed-tagline" />
+                </label>
+                <label class="field span-2">
+                  <span>Основной текст о компании</span>
+                  <textarea id="ed-aboutText" rows="3"></textarea>
+                </label>
+                <label class="field">
+                  <span>Число / год на бейдже</span>
+                  <input type="text" id="ed-badgeVal" />
+                </label>
+                <label class="field">
+                  <span>Подпись на бейдже</span>
+                  <input type="text" id="ed-badgeLbl" />
+                </label>
+                <label class="field span-2">
+                  <span>Плашки бейджа (через запятую)</span>
+                  <input type="text" id="ed-aboutBadgeTags" />
+                </label>
+              </div>
+
+              <div class="subblock">
+                <div class="subblock-head">
+                  <h3>Карточки преимуществ</h3>
+                  <button type="button" id="add-about-card-btn" class="btn-secondary btn-sm">+ Добавить карточку</button>
+                </div>
+                <div id="about-cards-list" class="stack-list"></div>
+              </div>
+
+              <div class="form-grid two-col" style="margin-top:16px">
+                <label class="field span-2">
+                  <span>Заголовок нижнего блока</span>
+                  <input type="text" id="ed-aboutCtaHeading" />
+                </label>
+                <label class="field">
+                  <span>Подпись нижнего блока</span>
+                  <input type="text" id="ed-aboutCtaText" />
+                </label>
+                <label class="field">
+                  <span>Кнопка нижнего блока</span>
+                  <input type="text" id="ed-aboutCtaBtnText" />
+                </label>
+              </div>
+            </div>
+
+            <!-- 3.6) Контакты -->
+            <div class="sec-pane" data-pane="home-contacts" hidden>
+              <div class="pane-head">
+                <h2>Главная страница — Контакты</h2>
+                <p class="muted">Контактная карточка и виджет карты.</p>
+              </div>
+              <div class="form-grid two-col">
+                <label class="field">
+                  <span>Надзаголовок</span>
+                  <input type="text" id="ed-contactsEyebrow" />
+                </label>
+                <label class="field">
+                  <span>Заголовок раздела</span>
+                  <input type="text" id="ed-contactsHeading" />
+                </label>
+                <label class="field">
+                  <span>Телефон (общий)</span>
+                  <input type="tel" id="ed-ct-phone" />
+                </label>
+                <label class="field">
+                  <span>Режим работы</span>
+                  <input type="text" id="ed-ct-hours" />
+                </label>
+                <label class="field span-2">
+                  <span>Адрес</span>
+                  <input type="text" id="ed-ct-address" />
+                </label>
+                <label class="field">
+                  <span>Город</span>
+                  <input type="text" id="ed-city" />
+                </label>
+                <label class="field">
+                  <span>Email</span>
+                  <input type="email" id="ed-contactEmail" />
+                </label>
+                <label class="field">
+                  <span>Telegram</span>
+                  <input type="text" id="ed-contactTelegram" />
+                </label>
+                <label class="field">
+                  <span>Кнопка в контактах</span>
+                  <input type="text" id="ed-contactsCtaText" />
+                </label>
+                <label class="field span-2">
+                  <span>URL виджета карты (iframe)</span>
+                  <input type="url" id="ed-mapEmbedUrl" />
+                </label>
+                <label class="field span-2">
+                  <span>Ссылка на организацию на карте</span>
+                  <input type="url" id="ed-mapOrgUrl" />
+                </label>
+              </div>
+            </div>
+
+            <!-- 4) Футер -->
+            <div class="sec-pane" data-pane="footer" hidden>
+              <div class="pane-head">
+                <h2>4) Футер</h2>
+                <p class="muted">Заголовок подвала, колонки ссылок и строка копирайта.</p>
+              </div>
+              <div class="form-grid two-col">
+                <label class="field span-2">
+                  <span>Крупный заголовок футера</span>
+                  <input type="text" id="ed-footerHeadline" />
+                </label>
+                <label class="field">
+                  <span>Подпись под соцсетями</span>
+                  <input type="text" id="ed-footerSocialHeading" />
+                </label>
+                <label class="field">
+                  <span>Подпись копирайта</span>
+                  <input type="text" id="ed-footerNote" />
+                </label>
+              </div>
+              <div class="subblock">
+                <div class="subblock-head">
+                  <h3>Колонки ссылок</h3>
+                  <button type="button" id="add-fcol-btn" class="btn-secondary btn-sm">+ Добавить колонку</button>
+                </div>
+                <div id="footer-cols-list" class="stack-list"></div>
+              </div>
+            </div>
+
+            <div class="window-footer">
+              <button type="button" id="reset-btn" class="btn-secondary">Сбросить к шаблону</button>
+              <button type="button" id="publish-btn-bottom" class="btn-primary">Сохранить и опубликовать</button>
             </div>
           </div>
-
-          <div class="panel">
-            <h2>О сервисе и контакты</h2>
-            <div class="form-grid">
-              <label class="field">
-                <span>Заголовок блока «О нас»</span>
-                <input type="text" id="ed-aboutHeading" />
-              </label>
-              <label class="field">
-                <span>Текст о компании</span>
-                <textarea id="ed-aboutText" rows="3"></textarea>
-              </label>
-              <label class="field">
-                <span>Телефон</span>
-                <input type="tel" id="ed-phone" />
-              </label>
-              <label class="field">
-                <span>Режим работы</span>
-                <input type="text" id="ed-hours" />
-              </label>
-              <label class="field">
-                <span>Адрес</span>
-                <input type="text" id="ed-address" />
-              </label>
-              <label class="field">
-                <span>Email</span>
-                <input type="email" id="ed-contactEmail" />
-              </label>
-              <label class="field">
-                <span>Telegram</span>
-                <input type="text" id="ed-contactTelegram" />
-              </label>
-              <label class="field">
-                <span>Город</span>
-                <input type="text" id="ed-city" />
-              </label>
-              <label class="field">
-                <span>Подпись в подвале</span>
-                <input type="text" id="ed-footerNote" />
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel services-panel">
-          <div class="services-header">
-            <h2>Карточки услуг</h2>
-            <button type="button" id="add-service-btn" class="btn-secondary">Добавить услугу</button>
-          </div>
-          <div id="services-list" class="services-list"></div>
         </div>
       </section>
     </main>

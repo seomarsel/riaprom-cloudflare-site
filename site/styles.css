@@ -24,7 +24,6 @@ button{font-family:inherit;cursor:pointer}
 .site.compact .top .wrap{min-height:64px}
 .logo{display:flex;flex-direction:column;align-items:center;flex:none;width:182px}
 .logo svg{width:100%;height:auto;display:block;overflow:visible}
-/* логотип: читаемые цвета в светлой и тёмной теме */
 .logo .lg-ink{fill:#14202b}
 .logo .lg-red{fill:var(--red,#c9181b)}
 .logo .lg-line{stroke:var(--red,#c9181b)}
@@ -54,9 +53,9 @@ button{font-family:inherit;cursor:pointer}
 
 .nav{background:var(--navy);color:#fff}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:42px}
-.menu{display:flex;list-style:none;margin:0;padding:0;width:100%;justify-content:space-between}
+.menu{display:flex;list-style:none;margin:0;padding:0;width:100%;justify-content:space-between;gap:12px}
 .menu>li{position:relative}
-.menu>li>a,.menu>li>button{background:none;border:0;color:#fff;font-size:14.5px;font-weight:500;height:42px;padding:0;display:flex;align-items:center;gap:7px;transition:color .2s}
+.menu>li>a,.menu>li>button{background:none;border:0;color:#fff;font-size:14.5px;font-weight:500;height:42px;padding:0;display:flex;align-items:center;gap:7px;transition:color .2s;white-space:nowrap}
 .menu>li>a:hover,.menu>li>button:hover,.menu>li.open>button{color:#ff8080}
 .chev{width:10px;height:10px;transition:transform .2s}
 .menu>li.open .chev{transform:rotate(180deg)}
@@ -88,7 +87,7 @@ button{font-family:inherit;cursor:pointer}
 .lead{flex:1 1 560px;min-width:0}
 .brand{font-size:18px;font-weight:500;margin:0 0 6px;letter-spacing:.2px}
 .titles{list-style:none;margin:0;padding:0}
-.titles li{margin:0 0 0;line-height:1}
+.titles li{margin:0;line-height:1}
 .titles a{display:inline-block;font-size:40px;font-weight:500;padding:8px 0 5px;position:relative;line-height:1.2;transition:color .2s}
 .titles a::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--red,#f00);transform-origin:left;animation:draw .8s cubic-bezier(.2,.8,.2,1) both}
 .titles li:nth-child(2) a::after{animation-delay:.18s}
@@ -364,7 +363,7 @@ button{font-family:inherit;cursor:pointer}
 .foot h2{font-size:clamp(24px,3.6vw,38px);font-weight:500;margin:0 0 30px;line-height:1.2}
 .f-top{display:grid;grid-template-columns:1.4fr 1fr .8fr;gap:30px;align-items:start;margin-bottom:48px}
 .f-addr{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px}
-.f-addr svg{width:16px;height:22px;flex:none;stroke:var(--red);fill:none;stroke-width:1.5}
+.f-addr svg{width:16px;height:22px;flex-none;stroke:var(--red);fill:none;stroke-width:1.5}
 .f-phone{font-size:25px;font-weight:700;display:inline-block;margin-bottom:6px}
 .f-phone:hover{color:#ff8080}
 .f-hours{font-size:14px;font-weight:500}
