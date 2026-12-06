@@ -87,7 +87,11 @@
                 </div>
               </div>
 
-              <button type="button" class="nav-btn" data-sec="footer">4) Футер</button>
+              <button type="button" class="nav-btn" data-sec="services">
+                <span>4) Услуги</span>
+                <span id="nav-services-count" class="nav-count">0</span>
+              </button>
+              <button type="button" class="nav-btn" data-sec="footer">5) Футер</button>
             </nav>
           </aside>
 
@@ -373,10 +377,29 @@
               </div>
             </div>
 
-            <!-- 4) Футер -->
+            <!-- 4) Услуги -->
+            <div class="sec-pane" data-pane="services" hidden>
+              <div class="pane-head pane-head-flex">
+                <div>
+                  <h2>4) Страницы услуг</h2>
+                  <p class="muted">Список всех услуг из блока «Цены на ремонт». Для каждой услуги генерируется отдельная страница по типовому шаблону.</p>
+                </div>
+                <span id="svc-count-label" class="muted" style="font-weight:600"></span>
+              </div>
+              <div class="svc-filter-bar">
+                <input type="search" id="svc-search" placeholder="Поиск по названию услуги или URL..." />
+                <select id="svc-cat-filter"></select>
+              </div>
+              <div class="svc-admin-split">
+                <div id="svc-list" class="svc-admin-list"></div>
+                <div id="svc-editor" class="svc-admin-detail item-card"></div>
+              </div>
+            </div>
+
+            <!-- 5) Футер -->
             <div class="sec-pane" data-pane="footer" hidden>
               <div class="pane-head">
-                <h2>4) Футер</h2>
+                <h2>5) Футер</h2>
                 <p class="muted">Заголовок подвала, колонки ссылок и строка копирайта.</p>
               </div>
               <div class="form-grid two-col">

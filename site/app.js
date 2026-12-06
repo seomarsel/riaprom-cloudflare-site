@@ -1,4 +1,8 @@
 (() => {
+  const ROOT_PREFIX = (document.body && document.body.dataset && document.body.dataset.rootPrefix) || '';
+  const CURRENT_SVC_SLUG = (document.body && document.body.dataset && document.body.dataset.serviceSlug) || '';
+  const CURRENT_SVC_ID = (document.body && document.body.dataset && document.body.dataset.serviceId) || '';
+
   const ACCENT_MAP = {
     terracotta: { primary: '#e01e1e', hover: '#b81414' },
     cobalt: { primary: '#1D4ED8', hover: '#1E40AF' },
@@ -90,6 +94,34 @@
     return svg;
   }
 
+  const RU_TRANSLIT = {
+    а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',
+    о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',
+    ь:'',э:'e',ю:'yu',я:'ya'
+  };
+
+  function slugifyRu(str) {
+    const src = String(str || '').toLowerCase();
+    let out = '';
+    for (let i = 0; i < src.length; i++) {
+      const ch = src[i];
+      out += Object.prototype.hasOwnProperty.call(RU_TRANSLIT, ch) ? RU_TRANSLIT[ch] : ch;
+    }
+    return out.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 72) || 'service';
+  }
+
+  function resolveHref(raw, fallback, onPageAnchors) {
+    const h = safeHref(raw, fallback || '#contacts');
+    if (!ROOT_PREFIX) return h;
+    const allowed = Array.isArray(onPageAnchors) ? onPageAnchors : ['#contacts'];
+    if (h.startsWith('#')) {
+      if (allowed.includes(h)) return h;
+      if (h === '#top') return ROOT_PREFIX + 'index.html';
+      return ROOT_PREFIX + 'index.html' + h;
+    }
+    return h;
+  }
+
   function renderSocialBlocks(links) {
     if (!Array.isArray(links) || !links.length) return;
     const symMap = { max: '#ic-max', telegram: '#ic-tg', vk: '#ic-vk', whatsapp: '#ic-wa' };
@@ -99,7 +131,7 @@
       box.replaceChildren();
       links.forEach((item) => {
         if (!item) return;
-        const href = safeHref(item.url, '#contacts');
+        const href = resolveHref(item.url, '#contacts');
         const a = document.createElement('a');
         a.href = href;
         const lbl = item.label || item.platform || 'Мессенджер';
@@ -155,7 +187,11 @@
         subs.forEach((sub) => {
           const sLi = document.createElement('li');
           const sA = document.createElement('a');
-          sA.href = safeHref(sub.href, '#top');
+          sA.href = resolveHref(sub.href, '#top');
+          if (ROOT_PREFIX && sub.href && sub.href.startsWith('#') && sub.href !== '#contacts') {
+            sA.dataset.homeLink = '1';
+            sA.dataset.hash = sub.href;
+          }
           sA.textContent = sub.label;
           sA.addEventListener('click', () => {
             if (nav) nav.classList.remove('open');
@@ -180,7 +216,11 @@
         li.append(btn, subUl);
       } else {
         const a = document.createElement('a');
-        a.href = safeHref(item.href, '#top');
+        a.href = resolveHref(item.href, '#top');
+        if (ROOT_PREFIX && (!item.href || (item.href.startsWith('#') && item.href !== '#contacts'))) {
+          a.dataset.homeLink = '1';
+          a.dataset.hash = item.href || '#top';
+        }
         a.textContent = item.label;
         a.addEventListener('click', () => {
           if (nav) nav.classList.remove('open');
@@ -191,10 +231,58 @@
     });
   }
 
-  function renderPriceCategories(categories) {
+  function buildServiceLookup(servicePages) {
+    const byId = {};
+    const bySlug = {};
+    if (Array.isArray(servicePages)) {
+      servicePages.forEach((sp) => {
+        if (!sp) return;
+        if (sp.id) byId[sp.id] = sp;
+        if (sp.slug) bySlug[sp.slug] = sp;
+      });
+    }
+    return { byId, bySlug };
+  }
+
+  function createServiceRowLi(row, page) {
+    const li = document.createElement('li');
+    const slug = (page && page.slug) ? page.slug : slugifyRu(row.name || '');
+    const published = page ? page.published !== false : true;
+    if (published) {
+      const a = document.createElement('a');
+      a.className = 'row-link';
+      a.href = ROOT_PREFIX + 'services/' + slug + '.html';
+      a.dataset.serviceSlug = slug;
+      const nameWrap = document.createElement('span');
+      nameWrap.className = 'row-name';
+      nameWrap.appendChild(document.createTextNode(row.name || ''));
+      const arr = document.createElement('i');
+      arr.className = 'row-arr';
+      arr.setAttribute('aria-hidden', 'true');
+      arr.textContent = '→';
+      nameWrap.appendChild(arr);
+      const b = document.createElement('b');
+      b.textContent = row.price || '';
+      a.append(nameWrap, b);
+      li.appendChild(a);
+    } else {
+      const div = document.createElement('div');
+      div.className = 'row-static';
+      const sp = document.createElement('span');
+      sp.textContent = row.name || '';
+      const b = document.createElement('b');
+      b.textContent = row.price || '';
+      div.append(sp, b);
+      li.appendChild(div);
+    }
+    return li;
+  }
+
+  function renderPriceCategories(categories, servicePages) {
     const pillBox = document.getElementById('pills');
     const accBox = document.getElementById('acc');
     if (!pillBox || !accBox || !Array.isArray(categories) || !categories.length) return;
+    const lookup = buildServiceLookup(servicePages);
 
     pillBox.replaceChildren();
     accBox.replaceChildren();
@@ -252,13 +340,7 @@
       ul.className = 'rows';
 
       rows.forEach((row) => {
-        const li = document.createElement('li');
-        const sp = document.createElement('span');
-        sp.textContent = row.name || '';
-        const b = document.createElement('b');
-        b.textContent = row.price || '';
-        li.append(sp, b);
-        ul.appendChild(li);
+        ul.appendChild(createServiceRowLi(row, lookup.byId[row.id]));
       });
 
       inner.appendChild(ul);
@@ -268,18 +350,108 @@
     });
   }
 
+  function hydrateServicePage(data) {
+    const titleEl = document.getElementById('svc-page-title');
+    if (!titleEl || !Array.isArray(data.servicePages)) return;
+    const lookup = buildServiceLookup(data.servicePages);
+    const svc =
+      (CURRENT_SVC_SLUG && lookup.bySlug[CURRENT_SVC_SLUG]) ||
+      (CURRENT_SVC_ID && lookup.byId[CURRENT_SVC_ID]) ||
+      data.servicePages.find((sp) => sp && (sp.slug === CURRENT_SVC_SLUG || sp.id === CURRENT_SVC_ID));
+    if (!svc) return;
+
+    const brand = data.brandName || 'Автоцентр РиаПром';
+    document.title = svc.seoTitle || (svc.title + ' — ' + brand);
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && svc.seoDescription) {
+      metaDesc.setAttribute('content', svc.seoDescription);
+    }
+
+    setText('svc-cat-crumb', svc.categoryTitle);
+    setText('svc-title-crumb', svc.title);
+    setText('svc-cat-badge', svc.categoryTitle);
+    setText('svc-page-title', svc.title);
+    setText('svc-short-desc', svc.shortDescription);
+    setText('svc-price-val', svc.price);
+    setText('svc-duration-val', svc.duration);
+    setText('svc-warranty-val', svc.warranty);
+    setText('svc-aside-price', svc.price);
+    setText('svc-aside-cat', svc.categoryTitle);
+    setText('svc-aside-duration', svc.duration);
+    setText('svc-aside-warranty', svc.warranty);
+
+    const catIdx = Array.isArray(data.priceCategories)
+      ? data.priceCategories.findIndex((c) => c.id === svc.categoryId || c.title === svc.categoryTitle)
+      : -1;
+    const catCrumb = document.getElementById('svc-cat-crumb');
+    if (catCrumb && catIdx >= 0) {
+      catCrumb.setAttribute('href', ROOT_PREFIX + 'index.html#p' + catIdx);
+      catCrumb.dataset.homeLink = '1';
+      catCrumb.dataset.hash = '#p' + catIdx;
+    }
+
+    const fullBox = document.getElementById('svc-full-desc');
+    if (fullBox && typeof svc.fullDescription === 'string') {
+      const paras = svc.fullDescription.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+      if (paras.length) {
+        fullBox.replaceChildren();
+        paras.forEach((text) => {
+          const p = document.createElement('p');
+          p.textContent = text;
+          fullBox.appendChild(p);
+        });
+      }
+    }
+
+    const stagesBox = document.getElementById('svc-stages-list');
+    if (stagesBox && Array.isArray(svc.stages) && svc.stages.length) {
+      stagesBox.replaceChildren();
+      svc.stages.forEach((st) => {
+        if (!st || !String(st).trim()) return;
+        const li = document.createElement('li');
+        li.textContent = String(st).trim();
+        stagesBox.appendChild(li);
+      });
+    }
+
+    const firstCalcOpt = document.querySelector('#calcForm .opts label');
+    if (firstCalcOpt) {
+      const radio = firstCalcOpt.querySelector('input[type="radio"]');
+      if (radio) {
+        radio.value = svc.title;
+        radio.checked = true;
+        firstCalcOpt.replaceChildren(radio, document.createTextNode(svc.title));
+      }
+    }
+
+    const sibUl = document.getElementById('svc-siblings-rows');
+    if (sibUl && Array.isArray(data.priceCategories)) {
+      const cat = data.priceCategories.find((c) => c.id === svc.categoryId || c.title === svc.categoryTitle);
+      if (cat && Array.isArray(cat.items)) {
+        const siblings = cat.items.filter((it) => it && it.id !== svc.id);
+        sibUl.replaceChildren();
+        siblings.forEach((row) => {
+          sibUl.appendChild(createServiceRowLi(row, lookup.byId[row.id]));
+        });
+      }
+    }
+  }
+
   let rebuildGalleryFn = null;
   let rebuildReviewsFn = null;
 
   function applyContent(data) {
     if (!data || typeof data !== 'object') return;
+    const isServicePage = Boolean(document.getElementById('svc-page-title'));
 
     const theme = ACCENT_MAP[data.accentTheme] || ACCENT_MAP.terracotta;
     document.body.style.setProperty('--red', theme.primary);
     document.body.style.setProperty('--red-d', theme.hover);
 
-    if (data.brandName) {
+    if (data.brandName && !isServicePage) {
       document.title = data.brandName + ' — ремонт ходовой, ремонт двигателя, ТО';
+    }
+    if (data.brandName) {
       setText('site-brand', data.brandName);
       setText('footer-brand', data.brandName);
     }
@@ -394,7 +566,7 @@
           const span = document.createElement('span');
           span.appendChild(document.createTextNode(rat.textBefore || ''));
           const a = document.createElement('a');
-          a.href = safeHref(rat.href, '#contacts');
+          a.href = resolveHref(rat.href, '#contacts');
           a.textContent = rat.linkText || '';
           span.appendChild(a);
           li.appendChild(span);
@@ -404,7 +576,11 @@
     }
 
     if (Array.isArray(data.priceCategories) && data.priceCategories.length) {
-      renderPriceCategories(data.priceCategories);
+      renderPriceCategories(data.priceCategories, data.servicePages);
+    }
+
+    if (isServicePage) {
+      hydrateServicePage(data);
     }
 
     if (Array.isArray(data.galleryItems) && data.galleryItems.length) {
@@ -537,10 +713,15 @@
               btn.addEventListener('click', () => openModal(lnk.action));
               li.appendChild(btn);
             } else {
+              const rawHref = safeHref(lnk.href, '#top');
               const a = document.createElement('a');
-              a.href = safeHref(lnk.href, '#top');
+              a.href = resolveHref(rawHref, '#top');
               a.textContent = lnk.label;
-              const matchP = /^#p(\d+)$/.exec(a.getAttribute('href') || '');
+              if (ROOT_PREFIX && rawHref.startsWith('#') && rawHref !== '#contacts') {
+                a.dataset.homeLink = '1';
+                a.dataset.hash = rawHref;
+              }
+              const matchP = /^#p(\d+)$/.exec(rawHref);
               if (matchP) a.dataset.p = matchP[1];
               li.appendChild(a);
             }
@@ -559,7 +740,8 @@
       return;
     }
     try {
-      const response = await fetch('./data/content.json?t=' + Date.now(), { cache: 'no-store' });
+      const dataUrl = (ROOT_PREFIX || './') + 'data/content.json?t=' + Date.now();
+      const response = await fetch(dataUrl, { cache: 'no-store' });
       if (response.ok) {
         const json = await response.json();
         applyContent(json);
@@ -567,6 +749,34 @@
     } catch (_) {
       /* Fallback to static HTML defaults */
     }
+  }
+
+  if (window.__PREVIEW_BRIDGE__) {
+    document.addEventListener('click', (e) => {
+      const svcLink = e.target.closest('a[data-service-slug]');
+      if (svcLink && svcLink.dataset.serviceSlug) {
+        e.preventDefault();
+        window.parent.postMessage({ type: 'edgepress:navigate', serviceSlug: svcLink.dataset.serviceSlug }, '*');
+        return;
+      }
+      const homeLink = e.target.closest('a[data-home-link]');
+      if (homeLink) {
+        e.preventDefault();
+        window.parent.postMessage({ type: 'edgepress:navigate', serviceSlug: null, hash: homeLink.dataset.hash || '#top' }, '*');
+        return;
+      }
+      if (ROOT_PREFIX) {
+        const anyA = e.target.closest('a[href]');
+        if (anyA) {
+          const href = anyA.getAttribute('href') || '';
+          if (href.startsWith(ROOT_PREFIX + 'index.html')) {
+            e.preventDefault();
+            const hashPart = href.includes('#') ? '#' + href.split('#')[1] : '#top';
+            window.parent.postMessage({ type: 'edgepress:navigate', serviceSlug: null, hash: hashPart }, '*');
+          }
+        }
+      }
+    });
   }
 
   /* компактная шапка при скролле */
@@ -746,10 +956,11 @@
     fcols.addEventListener('click', (e) => {
       const l = e.target.closest('a[data-p]');
       if (!l) return;
+      const target = $('#p' + l.dataset.p);
+      if (!target) return;
       e.preventDefault();
       setOpen(l.dataset.p, true);
-      const target = $('#p' + l.dataset.p);
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
   $$('[data-soc]').forEach((a) => a.addEventListener('click', (e) => {
