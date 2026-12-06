@@ -1,0 +1,701 @@
+(() => {
+  const ACCENT_MAP = {
+    terracotta: { primary: '#e01e1e', hover: '#b81414' },
+    cobalt: { primary: '#1D4ED8', hover: '#1E40AF' },
+    emerald: { primary: '#0e5a3c', hover: '#0a462e' },
+    slate: { primary: '#0F172A', hover: '#1E293B' }
+  };
+
+  const DEFAULT_TITLES = [
+    'Техническое обслуживание',
+    'Ремонт ходовой части',
+    'Ремонт двигателя',
+    'Диагностика автомобиля'
+  ];
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  function setText(id, val) {
+    const el = document.getElementById(id);
+    if (el && typeof val === 'string' && val.trim()) {
+      el.textContent = val;
+    }
+  }
+
+  function cleanTel(phone) {
+    const digits = String(phone || '').replace(/[^\d+]/g, '');
+    if (!digits) return 'tel:+73472000874';
+    if (digits.startsWith('8') && digits.length === 11) return 'tel:+7' + digits.slice(1);
+    return 'tel:' + (digits.startsWith('+') ? digits : '+' + digits);
+  }
+
+  function applyContent(data) {
+    if (!data || typeof data !== 'object') return;
+
+    const theme = ACCENT_MAP[data.accentTheme] || ACCENT_MAP.terracotta;
+    document.body.style.setProperty('--red', theme.primary);
+    document.body.style.setProperty('--red-d', theme.hover);
+
+    if (data.brandName) {
+      document.title = data.brandName + ' — ремонт ходовой, ремонт двигателя, ТО';
+      setText('site-brand', data.brandName);
+      setText('footer-brand', data.brandName);
+    }
+
+    setText('hero-description', data.heroDescription);
+    setText('hero-cta', data.heroCtaText);
+    setText('about-heading', data.aboutHeading);
+    setText('about-tagline', data.tagline);
+    setText('about-text', data.aboutText);
+    setText('footer-note', data.footerNote);
+
+    if (data.city) {
+      setText('footer-city', data.city);
+    }
+
+    if (data.phone) {
+      const tel = cleanTel(data.phone);
+      ['hdr-phone', 'pnote-phone', 'ct-phone', 'f-phone'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = data.phone;
+          el.setAttribute('href', tel);
+        }
+      });
+    }
+
+    if (data.hours) {
+      ['hdr-hours', 'ct-hours', 'f-hours'].forEach((id) => setText(id, data.hours));
+    }
+
+    if (data.address) {
+      ['hdr-addr', 'ct-addr', 'f-addr'].forEach((id) => setText(id, data.address));
+    }
+
+    const lines = Array.isArray(data.heroLines)
+      ? data.heroLines.map((x) => String(x || '').trim()).filter(Boolean)
+      : [];
+    const mainHero = typeof data.heroTitle === 'string' && data.heroTitle.trim() ? data.heroTitle.trim() : '';
+    const finalLines = lines.length
+      ? (mainHero ? [mainHero, ...lines.slice(1)] : lines)
+      : (mainHero ? [mainHero, 'Ремонт двигателя', 'Техническое обслуживание'] : []);
+
+    const titlesBox = document.getElementById('hero-titles');
+    if (titlesBox && finalLines.length) {
+      titlesBox.replaceChildren();
+      finalLines.forEach((line) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = '#prices';
+        a.textContent = line;
+        li.appendChild(a);
+        titlesBox.appendChild(li);
+      });
+    }
+
+    if (Array.isArray(data.metrics) && data.metrics.length > 0) {
+      setText('ab-badge-val', data.metrics[0].value);
+      setText('ab-badge-lbl', data.metrics[0].label);
+    }
+
+    const accBox = document.getElementById('acc');
+    if (accBox && Array.isArray(data.services)) {
+      $$('[data-custom-acc="1"]', accBox).forEach((node) => node.remove());
+      data.services.forEach((srv, idx) => {
+        if (!srv || srv.published === false) return;
+        const isDefault = DEFAULT_TITLES.includes(srv.title) && idx < DEFAULT_TITLES.length;
+        if (isDefault && (!srv.summary || srv.id.startsWith('srv-'))) {
+          const matchingDefault = $$('.acc[data-base="1"]', accBox).find((el) => {
+            const titleEl = $('.acc-t', el);
+            return titleEl && titleEl.textContent === srv.title;
+          });
+          if (matchingDefault) return;
+        }
+        const cid = 'pc-' + idx;
+        const article = document.createElement('article');
+        article.className = 'acc open';
+        article.id = cid;
+        article.setAttribute('data-custom-acc', '1');
+
+        const h3 = document.createElement('h3');
+        const btn = document.createElement('button');
+        btn.className = 'acc-h';
+        btn.type = 'button';
+        btn.setAttribute('aria-expanded', 'true');
+        btn.setAttribute('aria-controls', cid + 'b');
+
+        const spanT = document.createElement('span');
+        spanT.className = 'acc-t';
+        spanT.textContent = srv.title || 'Услуга';
+
+        const spanCnt = document.createElement('span');
+        spanCnt.className = 'cnt';
+        spanCnt.textContent = srv.priceLabel || srv.category || 'По запросу';
+
+        const chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        chev.setAttribute('class', 'acc-chev');
+        chev.setAttribute('viewBox', '0 0 10 10');
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', 'M1 3l4 4 4-4');
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'currentColor');
+        path.setAttribute('stroke-width', '1.8');
+        chev.appendChild(path);
+
+        btn.append(spanT, spanCnt, chev);
+        h3.appendChild(btn);
+
+        const bodyWrap = document.createElement('div');
+        bodyWrap.className = 'acc-b';
+        bodyWrap.id = cid + 'b';
+        bodyWrap.setAttribute('role', 'region');
+
+        const inner = document.createElement('div');
+        inner.className = 'acc-in';
+        const ul = document.createElement('ul');
+        ul.className = 'rows';
+        const li = document.createElement('li');
+        const sp = document.createElement('span');
+        sp.textContent = srv.summary || srv.category || '';
+        const b = document.createElement('b');
+        b.textContent = srv.priceLabel || '';
+        li.append(sp, b);
+        ul.appendChild(li);
+        inner.appendChild(ul);
+        bodyWrap.appendChild(inner);
+
+        article.append(h3, bodyWrap);
+        accBox.prepend(article);
+      });
+    }
+  }
+
+  async function initContentHydration() {
+    if (window.__INITIAL_CONTENT__) {
+      applyContent(window.__INITIAL_CONTENT__);
+      return;
+    }
+    try {
+      const response = await fetch('./data/content.json?t=' + Date.now(), { cache: 'no-store' });
+      if (response.ok) {
+        const json = await response.json();
+        applyContent(json);
+      }
+    } catch (_) {
+      /* Fallback to static HTML defaults */
+    }
+  }
+
+  /* компактная шапка при скролле */
+  const site = $('#site');
+  const onScroll = () => site && site.classList.toggle('compact', window.scrollY > 40);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* выпадающие меню: клик (тач) + hover (десктоп) */
+  const items = $$('.has-sub');
+  const closeAll = (except) => items.forEach((li) => {
+    if (li !== except) {
+      li.classList.remove('open');
+      const btn = $('button', li);
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+  });
+  items.forEach((li) => {
+    const b = $('button', li);
+    if (!b) return;
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = li.classList.toggle('open');
+      b.setAttribute('aria-expanded', String(open));
+      closeAll(li);
+    });
+  });
+  document.addEventListener('click', () => closeAll());
+
+  /* бургер */
+  const nav = $('#nav'), burger = $('#burger');
+  if (burger && nav) {
+    burger.addEventListener('click', () => {
+      const o = nav.classList.toggle('open');
+      burger.setAttribute('aria-expanded', String(o));
+    });
+  }
+
+  /* модальные окна */
+  let lastFocus = null;
+  const openModal = (id) => {
+    const m = $('#m-' + id);
+    if (!m) return;
+    lastFocus = document.activeElement;
+    m.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => {
+      const target = $('input:not([type=radio])', m) || $('.x', m);
+      if (target) target.focus();
+    }, 30);
+  };
+  const closeModal = () => {
+    $$('.modal.show').forEach((m) => m.classList.remove('show'));
+    document.body.style.overflow = '';
+    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+  };
+  $$('[data-open]').forEach((b) => b.addEventListener('click', () => openModal(b.dataset.open)));
+  $$('[data-close]').forEach((b) => b.addEventListener('click', closeModal));
+  $$('.modal').forEach((m) => m.addEventListener('mousedown', (e) => { if (e.target === m) closeModal(); }));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); closeAll(); } });
+  $$('[data-map]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const contacts = $('#contacts');
+    if (contacts) contacts.scrollIntoView({ behavior: 'smooth' });
+  }));
+
+  /* маска телефона +7 (___) ___-__-__ */
+  const fmt = (v) => {
+    let d = v.replace(/\D/g, '');
+    if (d[0] === '8' || d[0] === '7') d = d.slice(1);
+    d = d.slice(0, 10);
+    if (!d) return '';
+    let r = '+7 (' + d.slice(0, 3);
+    if (d.length >= 3) r += ') ' + d.slice(3, 6);
+    if (d.length >= 6) r += '-' + d.slice(6, 8);
+    if (d.length >= 8) r += '-' + d.slice(8, 10);
+    return r;
+  };
+  const bindMask = (inp) => {
+    if (!inp) return;
+    inp.addEventListener('input', () => { inp.value = fmt(inp.value); });
+    inp.addEventListener('focus', () => { if (!inp.value) inp.value = '+7 ('; });
+    inp.addEventListener('blur', () => { if (inp.value === '+7 (') inp.value = ''; });
+  };
+  const valid = (v) => v.replace(/\D/g, '').length === 11;
+  const fail = (field, msg, text) => {
+    field.classList.remove('err');
+    void field.offsetWidth;
+    field.classList.add('err');
+    msg.textContent = text;
+  };
+
+  /* форма в первом экране */
+  const phone = $('#phone'), field = $('#phoneField'), msg = $('#phoneMsg'), callForm = $('#callForm');
+  if (phone && field && msg && callForm) {
+    bindMask(phone);
+    phone.addEventListener('input', () => { field.classList.remove('err'); msg.textContent = ''; });
+    callForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!valid(phone.value)) return fail(field, msg, 'Введите номер полностью: +7 (XXX) XXX-XX-XX');
+      const agree = $('#agree');
+      if (agree && !agree.checked) return fail(field, msg, 'Нужно согласие на обработку данных');
+      const okText = $('#okText');
+      if (okText) okText.textContent = 'Мы перезвоним на ' + phone.value + ' в течение 10 минут.';
+      const card = $('#card');
+      if (card) card.classList.add('sent');
+    });
+  }
+
+  /* форма расчёта */
+  const cp = $('#calcPhone'), cf = $('#calcField'), cm = $('#calcMsg'), calcForm = $('#calcForm');
+  if (cp && cf && cm && calcForm) {
+    bindMask(cp);
+    calcForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!valid(cp.value)) return fail(cf, cm, 'Введите номер полностью');
+      const checked = $('input[name=svc]:checked');
+      const svc = checked ? checked.value : 'Консультация';
+      const h = document.createElement('h3');
+      h.textContent = 'Заявка принята';
+      const p = document.createElement('p');
+      p.textContent = 'Услуга: ' + svc + '. Позвоним на ' + cp.value + ' и назовём стоимость.';
+      calcForm.replaceChildren(h, p);
+    });
+  }
+
+  /* плавный переход к отзывам */
+  const toReviews = $('#toReviews');
+  if (toReviews) {
+    toReviews.addEventListener('click', () => {
+      const rv = $('#reviews');
+      if (rv) rv.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+  $$('.nav a[href^="#"]').forEach((a) => a.addEventListener('click', () => {
+    if (nav) nav.classList.remove('open');
+  }));
+
+  /* ---------- цены ---------- */
+  const accBox = $('#acc'), pillBox = $('#pills');
+  const setOpen = (i, open) => {
+    const a = $('#p' + i);
+    if (!a) return;
+    a.classList.toggle('open', open);
+    const btn = $('.acc-h', a);
+    if (btn) btn.setAttribute('aria-expanded', String(open));
+    const pill = $('.qp[data-i="' + i + '"]');
+    if (pill) pill.classList.toggle('on', open);
+  };
+  if (accBox) {
+    accBox.addEventListener('click', (e) => {
+      const h = e.target.closest('.acc-h');
+      if (!h) return;
+      const a = h.closest('.acc');
+      if (!a) return;
+      if (a.id.startsWith('p') && !a.id.startsWith('pc-')) {
+        setOpen(a.id.slice(1), !a.classList.contains('open'));
+      } else {
+        const next = !a.classList.contains('open');
+        a.classList.toggle('open', next);
+        h.setAttribute('aria-expanded', String(next));
+      }
+    });
+  }
+  if (pillBox) {
+    pillBox.addEventListener('click', (e) => {
+      const p = e.target.closest('.qp');
+      if (!p) return;
+      e.preventDefault();
+      setOpen(p.dataset.i, true);
+      const target = $('#p' + p.dataset.i);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  /* ---------- футер: навигация по блокам цен ---------- */
+  const fcols = $('#fcols');
+  if (fcols) {
+    fcols.addEventListener('click', (e) => {
+      const l = e.target.closest('a[data-p]');
+      if (!l) return;
+      e.preventDefault();
+      setOpen(l.dataset.p, true);
+      const target = $('#p' + l.dataset.p);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  $$('[data-soc]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const contacts = $('#contacts');
+    if (contacts) contacts.scrollIntoView({ behavior: 'smooth' });
+  }));
+
+  /* плавное появление блока «О нас» */
+  const rv = $$('.ab-intro > *, .ab-card, .ab-end');
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver((es) => es.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    }), { threshold: .12 });
+    rv.forEach((el, k) => { el.classList.add('rv'); el.style.transitionDelay = (k % 3) * 90 + 'ms'; io.observe(el); });
+  }
+
+  /* лёгкий параллакс боке за курсором */
+  const hero = $('#hero'), bk = $$('.bokeh');
+  if (hero && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    hero.addEventListener('mousemove', (e) => {
+      const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+      bk.forEach((b) => { const s = +b.dataset.s; b.style.transform = 'translate(' + (x * s * 2) + 'px,' + (y * s * 2) + 'px)'; });
+    });
+  }
+
+  /* ---------- фотогалерея ---------- */
+  const PHOTOS = [
+    { src: '', icon: 'car',    title: 'Зона приёмки',        text: 'Встречаем, осматриваем авто и согласуем работы' },
+    { src: '', icon: 'lift',   title: 'Посты ремонта',       text: 'Подъёмники и профессиональное оборудование' },
+    { src: '', icon: 'wrench', title: 'Ремонт двигателей',   text: 'Диагностика и капитальный ремонт двигателей' },
+    { src: '', icon: 'car',    title: 'Мастера за работой',  text: 'Узкопрофильные специалисты с аттестацией' },
+    { src: '', icon: 'tire',   title: 'Сход-развал',         text: 'Компьютерный стенд регулировки углов' },
+    { src: '', icon: 'parts',  title: 'Ремонт ходовой',      text: 'Подвеска, рулевое управление, тормозная система' }
+  ];
+  const GAL_ICONS = {
+    car:   '<path d="M-90 20h180M-80 20l12-34c3-8 9-12 17-12h62c8 0 14 4 19 11l17 21c10 2 15 7 15 14v0"/><circle cx="-50" cy="24" r="14"/><circle cx="52" cy="24" r="14"/>',
+    lift:  '<path d="M-80 60h160M-60 60V-50M60 60V-50M-60 -50h120M-60 -20h120"/><path d="M-40 -20l8-22h64l8 22"/>',
+    wrench:'<path d="M60 -50a30 30 0 0 1-38 38L-56 54a14 14 0 0 1-20-20l66-78A30 30 0 0 1 50 -50l-20 18 6 6z"/>',
+    tire:  '<circle cx="0" cy="0" r="60"/><circle cx="0" cy="0" r="34"/><circle cx="0" cy="0" r="8"/><path d="M0 -34v-26M0 34v26M-34 0h-26M34 0h26"/>',
+    parts: '<path d="M-60 -40h120v90H-60zM-60 -10h120M-20 -40v30"/><path d="M-60 -40l15 -22h90l15 22"/>'
+  };
+  const galArt = (icon, i) => {
+    const hue = [['#0a2f4d','#143d63'],['#07263d','#1b4a73'],['#0c3556','#07263d']][i % 3];
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + hue[0] + '"/><stop offset="1" stop-color="' + hue[1] + '"/></linearGradient>' +
+      '<radialGradient id="r"><stop offset="0" stop-color="#e01e1e" stop-opacity=".55"/><stop offset="1" stop-color="#e01e1e" stop-opacity="0"/></radialGradient></defs>' +
+      '<rect width="800" height="600" fill="url(#g)"/>' +
+      '<circle cx="700" cy="60" r="260" fill="url(#r)"/>' +
+      '<circle cx="90" cy="540" r="140" fill="#fff" fill-opacity=".05"/>' +
+      '<g transform="translate(400 270) scale(1.7)" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' + GAL_ICONS[icon] + '</g>' +
+      '<rect x="300" y="470" width="200" height="5" rx="2.5" fill="#e01e1e"/></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  };
+
+  const galTrack = $('#galTrack'), galView = $('#galView'), galDots = $('#galDots'), galBar = $('#galBar'), galRoot = $('#gallery');
+  if (galTrack && galView && galDots && galBar && galRoot) {
+    const N = PHOTOS.length, DELAY = 4000;
+    PHOTOS.forEach((p, i) => { p.img = p.src || galArt(p.icon, i); });
+    galTrack.innerHTML = PHOTOS.map((p, i) =>
+      '<button class="gal-slide" type="button" data-i="' + i + '" aria-label="Увеличить фото: ' + p.title + '">' +
+      '<img src="' + p.img + '" alt="' + p.title + '" width="800" height="600" loading="lazy" decoding="async" draggable="false">' +
+      '<span class="gal-zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8v6M8 11h6"/></svg></span>' +
+      '<span class="gal-cap">' + p.title + '<small>' + p.text + '</small></span>' +
+      '</button>'
+    ).join('');
+
+    let idx = 0, playing = true, hold = 0, timer = null;
+    const pv = () => +getComputedStyle(galView).getPropertyValue('--pv') || 1;
+    const maxIdx = () => Math.max(0, N - pv());
+    const buildDots = () => {
+      galDots.replaceChildren();
+      for (let i = 0; i <= maxIdx(); i++) {
+        const b = document.createElement('button');
+        b.className = 'gal-dot'; b.type = 'button';
+        b.setAttribute('aria-label', 'Перейти к фото ' + (i + 1));
+        b.addEventListener('click', () => { go(i); restart(); });
+        galDots.appendChild(b);
+      }
+    };
+    const render = () => {
+      galTrack.style.setProperty('--i', String(idx));
+      [...galDots.children].forEach((d, i) => d.classList.toggle('on', i === idx));
+    };
+    const go = (i) => { const m = maxIdx(); idx = i > m ? 0 : i < 0 ? m : i; render(); };
+    const anim = () => {
+      galBar.style.transition = 'none'; galBar.style.transform = 'scaleX(0)';
+      if (!playing || hold) return;
+      void galBar.offsetWidth;
+      galBar.style.transition = 'transform ' + DELAY + 'ms linear'; galBar.style.transform = 'scaleX(1)';
+    };
+    const restart = () => {
+      clearTimeout(timer); anim();
+      if (playing && !hold) timer = setTimeout(() => { go(idx + 1); restart(); }, DELAY);
+    };
+    const pause = () => { hold++; clearTimeout(timer); anim(); };
+    const resume = () => { hold = Math.max(0, hold - 1); if (!hold) restart(); };
+
+    $('#galNext')?.addEventListener('click', () => { go(idx + 1); restart(); });
+    $('#galPrev')?.addEventListener('click', () => { go(idx - 1); restart(); });
+    $('#galPlay')?.addEventListener('click', (e) => {
+      playing = !playing;
+      galRoot.classList.toggle('paused', !playing);
+      e.currentTarget.setAttribute('aria-label', playing ? 'Пауза автопрокрутки' : 'Включить автопрокрутку');
+      restart();
+    });
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { playing = false; galRoot.classList.add('paused'); }
+
+    let hov = false, foc = false, vis = true, pausedBy = false;
+    const sync = () => {
+      const want = hov || foc || !vis;
+      if (want && !pausedBy) { pausedBy = true; pause(); }
+      else if (!want && pausedBy) { pausedBy = false; resume(); }
+    };
+    galView.addEventListener('mouseenter', () => { hov = true; sync(); });
+    galView.addEventListener('mouseleave', () => { hov = false; sync(); });
+    galView.addEventListener('focusin', () => { foc = true; sync(); });
+    galView.addEventListener('focusout', () => { foc = false; sync(); });
+    if ('IntersectionObserver' in window)
+      new IntersectionObserver((es) => { vis = es[0].isIntersecting; sync(); }, { threshold: .2 }).observe(galRoot);
+    document.addEventListener('visibilitychange', () => { vis = !document.hidden; sync(); });
+
+    let sx = 0, dx = 0, drag = false, moved = false;
+    galView.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      drag = true; moved = false; sx = e.clientX; dx = 0;
+    });
+    galView.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      dx = e.clientX - sx;
+      if (!moved && Math.abs(dx) > 6) { moved = true; galTrack.classList.add('dragging'); pause(); try { galView.setPointerCapture(e.pointerId); } catch (_) {} }
+      if (moved) galTrack.style.setProperty('--drag', dx + 'px');
+    });
+    const endDrag = () => {
+      if (!drag) return; drag = false;
+      if (!moved) return;
+      galTrack.classList.remove('dragging'); galTrack.style.setProperty('--drag', '0px');
+      if (dx < -50) go(idx + 1); else if (dx > 50) go(idx - 1); else render();
+      resume();
+      setTimeout(() => { moved = false; }, 0);
+    };
+    galView.addEventListener('pointerup', endDrag);
+    galView.addEventListener('pointercancel', endDrag);
+
+    const lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap'), lbN = $('#lbN');
+    let cur = 0, opener = null;
+    const show = (i) => {
+      cur = (i + N) % N; const p = PHOTOS[cur];
+      if (lbImg) { lbImg.src = p.img; lbImg.alt = p.title; }
+      if (lbCap) {
+        const small = document.createElement('small');
+        small.textContent = p.text;
+        lbCap.replaceChildren(document.createTextNode(p.title), small);
+      }
+      if (lbN) lbN.textContent = (cur + 1) + ' / ' + N;
+    };
+    const openLb = (i) => {
+      if (!lb) return;
+      opener = document.activeElement; show(i);
+      lb.classList.add('show'); lb.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden'; pause();
+      setTimeout(() => { const x = $('#lbX'); if (x) x.focus(); }, 30);
+    };
+    const closeLb = () => {
+      if (!lb || !lb.classList.contains('show')) return;
+      lb.classList.remove('show'); lb.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = ''; resume();
+      if (opener && typeof opener.focus === 'function') opener.focus();
+    };
+    galTrack.addEventListener('click', (e) => {
+      const b = e.target.closest('.gal-slide');
+      if (b && !moved) openLb(+b.dataset.i);
+    });
+    $('#lbX')?.addEventListener('click', closeLb);
+    $('#lbPrev')?.addEventListener('click', () => show(cur - 1));
+    $('#lbNext')?.addEventListener('click', () => show(cur + 1));
+    lb?.addEventListener('mousedown', (e) => { if (e.target === lb) closeLb(); });
+    addEventListener('keydown', (e) => {
+      if (!lb || !lb.classList.contains('show')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'ArrowLeft') show(cur - 1);
+      else if (e.key === 'ArrowRight') show(cur + 1);
+      else if (e.key === 'Tab') {
+        const f = [...lb.querySelectorAll('button')], a = document.activeElement;
+        if (e.shiftKey && a === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    });
+    let tx = 0;
+    lb?.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
+    lb?.addEventListener('touchend', (e) => {
+      const d = e.changedTouches[0].clientX - tx;
+      if (Math.abs(d) > 50) show(cur + (d < 0 ? 1 : -1));
+    });
+
+    let lastPv = pv();
+    addEventListener('resize', () => { const n = pv(); if (n !== lastPv) { lastPv = n; buildDots(); go(Math.min(idx, maxIdx())); restart(); } });
+    buildDots(); render(); restart();
+  }
+
+  /* ---------- отзывы ---------- */
+  const REVIEWS = [
+    { name: 'Александр', car: 'BMW', src: '', icon: 'tire', from: 'Яндекс',
+      text: 'Отличное отношение к клиентам, человеческий подход к решению проблемы, адекватная стоимость ремонта. Мастер-приёмщик и механик Сергей — спасибо за решённую проблему с ремонтом и сход-развалом. Рекомендую сервис к посещению.' },
+    { name: 'Артём', car: 'Porsche Macan', src: '', icon: 'lift', from: '2ГИС',
+      text: 'Неоднократно бывал в этом сервисе. Высокая компетентность мастеров и качество, которое я получаю по ремонту автомобиля, сопоставимы с дилерским. Мастер знает и умеет от ремонта электрики до разбора мотора и коробки, всегда подскажет, что нужно делать срочно, а что можно отложить.' },
+    { name: 'Виталий', car: 'Lada Granta Sport', src: '', icon: 'car', from: 'Яндекс',
+      text: 'Обращаюсь уже не первый раз и каждый раз остаюсь доволен качеством обслуживания. Хочу отметить администратора — он всегда готов помочь в решении любых вопросов. Каждый этап ремонта на связи с клиентом. Свою машину доверяю только им.' },
+    { name: 'Марина', car: 'Kia Rio', src: '', icon: 'tire', from: '2ГИС',
+      text: 'Делали ремонт ходовой: меняли рычаги и стойки стабилизатора. Показали старые детали, объяснили, что именно изношено. Сроки выдержали, о каждом этапе предупреждали по телефону.' },
+    { name: 'Ильдар', car: 'Toyota Camry', src: '', icon: 'wrench', from: 'Яндекс',
+      text: 'Приехал на плановое ТО. Сделали быстро, показали замененные детали, объяснили, что стоит поменять в ближайшее время, а что подождёт. Без навязывания лишнего — это дорогого стоит.' },
+    { name: 'Екатерина', car: 'Hyundai Solaris', src: '', icon: 'wrench', from: '2ГИС',
+      text: 'Обращалась с ремонтом двигателя. Мастер сразу назвал причину неисправности и точную стоимость, гарантию на работы дали письменно. Машина работает как новая, обязательно вернусь.' }
+  ];
+  const RV_ICONS = {
+    car:   '<path d="M-90 20h180M-80 20l12-34c3-8 9-12 17-12h62c8 0 14 4 19 11l17 21c10 2 15 7 15 14"/><circle cx="-50" cy="24" r="14"/><circle cx="52" cy="24" r="14"/>',
+    lift:  '<path d="M-80 60h160M-60 60V-50M60 60V-50M-60 -50h120M-60 -20h120"/><path d="M-40 -20l8-22h64l8 22"/>',
+    wrench:'<path d="M60 -50a30 30 0 0 1-38 38L-56 54a14 14 0 0 1-20-20l66-78A30 30 0 0 1 50 -50l-20 18 6 6z"/>',
+    tire:  '<circle cx="0" cy="0" r="60"/><circle cx="0" cy="0" r="34"/><circle cx="0" cy="0" r="8"/><path d="M0 -34v-26M0 34v26M-34 0h-26M34 0h26"/>'
+  };
+  const rvArt = (icon, i) => {
+    const c = [['#0a2f4d','#143d63'],['#07263d','#1b4a73'],['#0c3556','#07263d']][i % 3];
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient><radialGradient id="r"><stop offset="0" stop-color="#e01e1e" stop-opacity=".5"/><stop offset="1" stop-color="#e01e1e" stop-opacity="0"/></radialGradient></defs><rect width="800" height="500" fill="url(#g)"/><circle cx="720" cy="40" r="240" fill="url(#r)"/><g transform="translate(400 230) scale(1.6)" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' + RV_ICONS[icon] + '</g></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  };
+  const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.5l3.2 7 7.6.8-5.7 5.1 1.6 7.5L12 18l-6.7 3.9 1.6-7.5L1.2 9.3l7.6-.8z"/></svg>';
+  const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const rvView = $('#rvView'), rvTrack = $('#rvTrack'), rvDots = $('#rvDots'), rvRoot = $('#reviews');
+  if (rvView && rvTrack && rvDots && rvRoot) {
+    const N = REVIEWS.length, DELAY = 6000;
+    rvTrack.innerHTML = REVIEWS.map((r, i) =>
+      '<article class="rv-card">' +
+      '<div class="rv-ph"><img src="' + (r.src || rvArt(r.icon, i)) + '" alt="' + esc(r.car) + '" width="800" height="500" loading="lazy" decoding="async" draggable="false"><span class="rv-src">' + esc(r.from) + '</span></div>' +
+      '<div class="rv-body"><div class="rv-top"><h3 class="rv-name">' + esc(r.name) + '</h3><div class="rv-stars" role="img" aria-label="Оценка 5 из 5">' + STAR.repeat(5) + '</div></div>' +
+      '<p class="rv-car">' + esc(r.car) + '</p><p class="rv-t" id="rvt' + i + '">' + esc(r.text) + '</p>' +
+      '<button class="rv-tog" type="button" aria-expanded="false" aria-controls="rvt' + i + '" hidden>Читать полностью</button></div></article>'
+    ).join('');
+
+    const cards = [...rvTrack.children];
+    const measure = () => cards.forEach((c) => {
+      const t = c.querySelector('.rv-t'), b = c.querySelector('.rv-tog');
+      if (!t || !b) return;
+      if (c.classList.contains('open')) { b.hidden = false; return; }
+      b.hidden = t.scrollHeight <= t.clientHeight + 1;
+    });
+    cards.forEach((c) => {
+      const tog = c.querySelector('.rv-tog');
+      if (!tog) return;
+      tog.addEventListener('click', (e) => {
+        const o = c.classList.toggle('open');
+        e.currentTarget.textContent = o ? 'Свернуть' : 'Читать полностью';
+        e.currentTarget.setAttribute('aria-expanded', String(o));
+      });
+    });
+
+    let idx = 0, hold = 0, timer = null, hov = false, foc = false, vis = true, pausedBy = false;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pv = () => +getComputedStyle(rvView).getPropertyValue('--pv') || 1;
+    const maxIdx = () => Math.max(0, N - pv());
+    const buildDots = () => {
+      rvDots.replaceChildren();
+      for (let i = 0; i <= maxIdx(); i++) {
+        const b = document.createElement('button');
+        b.className = 'rv-dot'; b.type = 'button';
+        b.setAttribute('aria-label', 'Перейти к отзыву ' + (i + 1));
+        b.addEventListener('click', () => { go(i); restart(); });
+        rvDots.appendChild(b);
+      }
+    };
+    const render = () => {
+      rvTrack.style.setProperty('--i', String(idx));
+      [...rvDots.children].forEach((d, i) => d.classList.toggle('on', i === idx));
+    };
+    const go = (i) => { const m = maxIdx(); idx = i > m ? 0 : i < 0 ? m : i; render(); };
+    const restart = () => { clearTimeout(timer); if (!reduce && !hold) timer = setTimeout(() => { go(idx + 1); restart(); }, DELAY); };
+    const pause = () => { hold++; clearTimeout(timer); };
+    const resume = () => { hold = Math.max(0, hold - 1); if (!hold) restart(); };
+    const sync = () => { const want = hov || foc || !vis; if (want && !pausedBy) { pausedBy = true; pause(); } else if (!want && pausedBy) { pausedBy = false; resume(); } };
+
+    rvView.addEventListener('mouseenter', () => { hov = true; sync(); });
+    rvView.addEventListener('mouseleave', () => { hov = false; sync(); });
+    rvView.addEventListener('focusin', () => { foc = true; sync(); });
+    rvView.addEventListener('focusout', () => { foc = false; sync(); });
+    if ('IntersectionObserver' in window)
+      new IntersectionObserver((es) => { vis = es[0].isIntersecting; sync(); }, { threshold: .2 }).observe(rvRoot);
+    document.addEventListener('visibilitychange', () => { vis = !document.hidden; sync(); });
+    $('#rvNext')?.addEventListener('click', () => { go(idx + 1); restart(); });
+    $('#rvPrev')?.addEventListener('click', () => { go(idx - 1); restart(); });
+
+    let sx = 0, dx = 0, drag = false, moved = false;
+    rvView.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button,a')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      drag = true; moved = false; sx = e.clientX; dx = 0;
+    });
+    rvView.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      dx = e.clientX - sx;
+      if (!moved && Math.abs(dx) > 6) { moved = true; rvTrack.classList.add('dragging'); pause(); try { rvView.setPointerCapture(e.pointerId); } catch (_) {} }
+      if (moved) rvTrack.style.setProperty('--drag', dx + 'px');
+    });
+    const endDrag = () => {
+      if (!drag) return; drag = false;
+      if (!moved) return;
+      rvTrack.classList.remove('dragging'); rvTrack.style.setProperty('--drag', '0px');
+      if (dx < -50) go(idx + 1); else if (dx > 50) go(idx - 1); else render();
+      resume(); moved = false;
+    };
+    rvView.addEventListener('pointerup', endDrag);
+    rvView.addEventListener('pointercancel', endDrag);
+
+    let lastPv = pv();
+    addEventListener('resize', () => {
+      const n = pv();
+      if (n !== lastPv) { lastPv = n; buildDots(); go(Math.min(idx, maxIdx())); restart(); }
+      measure();
+    });
+    buildDots(); render(); restart();
+    measure();
+    addEventListener('load', measure);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  }
+
+  void initContentHydration();
+})();

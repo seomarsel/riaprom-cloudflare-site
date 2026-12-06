@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Админ-панель — Управление сайтом</title>
+    <link rel="stylesheet" href="./admin.css" />
+  </head>
+  <body>
+    <header class="admin-header">
+      <div class="container admin-header-inner">
+        <span class="admin-brand">Панель управления сайтом</span>
+        <nav class="admin-nav">
+          <a href="https://riaprom.pages.dev" target="_blank" rel="noopener noreferrer">Открыть публичный сайт</a>
+          <button type="button" id="logout-btn" class="btn-ghost" hidden>Выйти</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container admin-main">
+      <!-- Экран подключения к GitHub -->
+      <section id="auth-section" class="panel auth-panel">
+        <h1>Подключение к репозиторию GitHub</h1>
+        <p class="muted">
+          Эта админ-панель работает на отдельном адресе Cloudflare Pages и сохраняет контент напрямую в файл
+          <code>site/data/content.json</code> вашего репозитория. После коммита Cloudflare автоматически обновит основной сайт.
+        </p>
+
+        <form id="auth-form" class="form-grid">
+          <label class="field">
+            <span>Владелец GitHub (логин или организация)</span>
+            <input type="text" id="cfg-owner" required value="seomarsel" />
+          </label>
+          <label class="field">
+            <span>Название репозитория</span>
+            <input type="text" id="cfg-repo" required value="riaprom-cloudflare-site" />
+          </label>
+          <label class="field">
+            <span>Ветка</span>
+            <input type="text" id="cfg-branch" required value="main" />
+          </label>
+          <label class="field">
+            <span>GitHub Fine-grained Token (право Contents: Read and Write)</span>
+            <input type="password" id="cfg-token" required placeholder="github_pat_..." autocomplete="off" />
+          </label>
+          <button type="submit" class="btn-primary">Загрузить контент из GitHub</button>
+          <p id="auth-error" class="error-text" role="alert"></p>
+        </form>
+      </section>
+
+      <!-- Основной редактор контента -->
+      <section id="editor-section" hidden>
+        <div class="toolbar">
+          <div>
+            <h1>Редактор публичного сайта</h1>
+            <p class="muted">Изменения будут сохранены в <code>site/data/content.json</code></p>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="reload-btn" class="btn-secondary">Обновить из GitHub</button>
+            <button type="button" id="publish-btn" class="btn-primary">Сохранить и опубликовать</button>
+          </div>
+        </div>
+
+        <p id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></p>
+
+        <div class="editor-grid">
+          <div class="panel">
+            <h2>Основная информация</h2>
+            <div class="form-grid">
+              <label class="field">
+                <span>Название бренда</span>
+                <input type="text" id="ed-brandName" />
+              </label>
+              <label class="field">
+                <span>Подзаголовок (над заголовком)</span>
+                <input type="text" id="ed-tagline" />
+              </label>
+              <label class="field">
+                <span>Заголовок первого экрана</span>
+                <input type="text" id="ed-heroTitle" />
+              </label>
+              <label class="field">
+                <span>Описание первого экрана</span>
+                <textarea id="ed-heroDescription" rows="3"></textarea>
+              </label>
+              <label class="field">
+                <span>Текст основной кнопки</span>
+                <input type="text" id="ed-heroCtaText" />
+              </label>
+              <label class="field">
+                <span>Цветовой акцент</span>
+                <select id="ed-accentTheme">
+                  <option value="terracotta">Фирменный красный</option>
+                  <option value="cobalt">Глубокий синий</option>
+                  <option value="emerald">Изумрудный</option>
+                  <option value="slate">Графит</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>О сервисе и контакты</h2>
+            <div class="form-grid">
+              <label class="field">
+                <span>Заголовок блока «О нас»</span>
+                <input type="text" id="ed-aboutHeading" />
+              </label>
+              <label class="field">
+                <span>Текст о компании</span>
+                <textarea id="ed-aboutText" rows="3"></textarea>
+              </label>
+              <label class="field">
+                <span>Телефон</span>
+                <input type="tel" id="ed-phone" />
+              </label>
+              <label class="field">
+                <span>Режим работы</span>
+                <input type="text" id="ed-hours" />
+              </label>
+              <label class="field">
+                <span>Адрес</span>
+                <input type="text" id="ed-address" />
+              </label>
+              <label class="field">
+                <span>Email</span>
+                <input type="email" id="ed-contactEmail" />
+              </label>
+              <label class="field">
+                <span>Telegram</span>
+                <input type="text" id="ed-contactTelegram" />
+              </label>
+              <label class="field">
+                <span>Город</span>
+                <input type="text" id="ed-city" />
+              </label>
+              <label class="field">
+                <span>Подпись в подвале</span>
+                <input type="text" id="ed-footerNote" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel services-panel">
+          <div class="services-header">
+            <h2>Карточки услуг</h2>
+            <button type="button" id="add-service-btn" class="btn-secondary">Добавить услугу</button>
+          </div>
+          <div id="services-list" class="services-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./admin.js"></script>
+  </body>
+</html>
