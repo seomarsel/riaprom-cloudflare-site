@@ -1137,20 +1137,90 @@
     msg.textContent = text;
   };
 
+  async function sendLeadToTelegram(payload) {
+    if (window.location && window.location.protocol === 'file:') {
+      return {
+        ok: false,
+        error: 'Локально через file:// отправка недоступна. Используйте сайт на домене или предпросмотр.'
+      };
+    }
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 10000) : null;
+    try {
+      const response = await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      let data = {};
+      try {
+        data = await response.json();
+      } catch (_) {
+        data = {};
+      }
+      if (!response.ok || !data.ok) {
+        return {
+          ok: false,
+          error: data.error || 'Не удалось отправить заявку. Позвоните нам по телефону на сайте.'
+        };
+      }
+      return { ok: true };
+    } catch (_) {
+      return {
+        ok: false,
+        error: 'Ошибка соединения с сервером. Попробуйте ещё раз или позвоните нам.'
+      };
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
   /* форма в первом экране */
   const phone = $('#phone'), field = $('#phoneField'), msg = $('#phoneMsg'), callForm = $('#callForm');
   if (phone && field && msg && callForm) {
     bindMask(phone);
     phone.addEventListener('input', () => { field.classList.remove('err'); msg.textContent = ''; });
-    callForm.addEventListener('submit', (e) => {
+    let callSending = false;
+    callForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (callSending) return;
       if (!valid(phone.value)) return fail(field, msg, 'Введите номер полностью: +7 (XXX) XXX-XX-XX');
       const agree = $('#agree');
       if (agree && !agree.checked) return fail(field, msg, 'Нужно согласие на обработку данных');
-      const okText = $('#okText');
-      if (okText) okText.textContent = 'Мы перезвоним на ' + phone.value + ' в течение 10 минут.';
-      const card = $('#card');
-      if (card) card.classList.add('sent');
+
+      const btn = $('button[type="submit"]', callForm);
+      const prevText = btn ? btn.textContent : '';
+      callSending = true;
+      msg.textContent = '';
+      field.classList.remove('err');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Отправляем…';
+      }
+
+      try {
+        const res = await sendLeadToTelegram({
+          phone: phone.value,
+          source: 'call',
+          pageTitle: document.title || '',
+          pageUrl: window.location && window.location.href ? window.location.href : ''
+        });
+        if (!res.ok) {
+          fail(field, msg, res.error || 'Не удалось отправить заявку.');
+          return;
+        }
+        const okText = $('#okText');
+        if (okText) okText.textContent = 'Мы перезвоним на ' + phone.value + ' в течение 10 минут.';
+        const card = $('#card');
+        if (card) card.classList.add('sent');
+      } finally {
+        callSending = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = prevText;
+        }
+      }
     });
   }
 
@@ -1158,16 +1228,49 @@
   const cp = $('#calcPhone'), cf = $('#calcField'), cm = $('#calcMsg'), calcForm = $('#calcForm');
   if (cp && cf && cm && calcForm) {
     bindMask(cp);
-    calcForm.addEventListener('submit', (e) => {
+    cp.addEventListener('input', () => { cf.classList.remove('err'); cm.textContent = ''; });
+    let calcSending = false;
+    calcForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (calcSending) return;
       if (!valid(cp.value)) return fail(cf, cm, 'Введите номер полностью');
       const checked = $('input[name=svc]:checked');
       const svc = checked ? checked.value : 'Консультация';
-      const h = document.createElement('h3');
-      h.textContent = 'Заявка принята';
-      const p = document.createElement('p');
-      p.textContent = 'Услуга: ' + svc + '. Позвоним на ' + cp.value + ' и назовём стоимость.';
-      calcForm.replaceChildren(h, p);
+
+      const btn = $('button[type="submit"]', calcForm);
+      const prevText = btn ? btn.textContent : '';
+      calcSending = true;
+      cm.textContent = '';
+      cf.classList.remove('err');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Отправляем…';
+      }
+
+      try {
+        const res = await sendLeadToTelegram({
+          phone: cp.value,
+          service: svc,
+          source: 'calc',
+          pageTitle: document.title || '',
+          pageUrl: window.location && window.location.href ? window.location.href : ''
+        });
+        if (!res.ok) {
+          fail(cf, cm, res.error || 'Не удалось отправить заявку.');
+          return;
+        }
+        const h = document.createElement('h3');
+        h.textContent = 'Заявка принята';
+        const p = document.createElement('p');
+        p.textContent = 'Услуга: ' + svc + '. Позвоним на ' + cp.value + ' и назовём стоимость.';
+        calcForm.replaceChildren(h, p);
+      } finally {
+        calcSending = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = prevText;
+        }
+      }
     });
   }
 

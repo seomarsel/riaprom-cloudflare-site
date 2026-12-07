@@ -20,9 +20,12 @@
    - Production branch: `main`
    - Build command: *(оставьте пустым)*
    - Build output directory: `admin`
-5. **Защита админки:**
+5. **Отправка заявок в Telegram:**
+   - В настройках проекта `riaprom` в Cloudflare Pages (**Settings -> Variables and Secrets**) добавьте переменные `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID`.
+   - Файл `site/_worker.js` принимает `POST /api/lead` и безопасно пересылает телефоны с форм в ваш Telegram без раскрытия токена в браузере.
+6. **Защита админки:**
    - В GitHub создайте Fine-grained Personal Access Token (Settings -> Developer settings -> Personal access tokens) с правом `Contents: Read and Write` только для репозитория `riaprom-cloudflare-site`.
    - Дополнительно включите бесплатный **Cloudflare Zero Trust -> Access** для домена `riaprom-admin.pages.dev`, чтобы вход открывался только по вашему email.
-6. **Обновление сайта:**
+7. **Обновление сайта:**
    - Откройте `https://riaprom-admin.pages.dev`, введите токен, отредактируйте тексты или карточки услуг и нажмите «Сохранить и опубликовать».
    - Админка обновит `site/data/content.json` в GitHub, после чего Cloudflare автоматически пересоберёт и обновит `https://riaprom.pages.dev`.
