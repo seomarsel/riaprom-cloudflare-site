@@ -856,7 +856,7 @@ function resolvePreviewImgSrcJs(raw) {
   return '';
 }
 
-function sanitizeGalleryFilenameJs(rawName, ext) {
+function sanitizeGalleryFilenameJs(rawName, ext, prefix) {
   const base = String(rawName || '').split(/[\\/]/).pop().replace(/\.[^.]+$/, '').toLowerCase();
   let tr = '';
   for (let i = 0; i < base.length; i += 1) {
@@ -865,7 +865,8 @@ function sanitizeGalleryFilenameJs(rawName, ext) {
   }
   const slug = tr.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'photo';
   const suf = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
-  return 'gal-' + slug + '-' + suf + '.' + ext;
+  const safePrefix = prefix === 'rev' ? 'rev' : 'gal';
+  return safePrefix + '-' + slug + '-' + suf + '.' + ext;
 }
 
 function readFileAsDataUrlJs(file) {
@@ -886,7 +887,7 @@ function loadImgElementJs(src) {
   });
 }
 
-async function processGalleryImageFileJs(file) {
+async function processGalleryImageFileJs(file, prefix) {
   const mime = String(file.type || '').toLowerCase();
   if (mime === 'image/svg+xml' || /\.svg$/i.test(file.name || '')) {
     throw new Error('Формат SVG запрещён. Выберите JPG, PNG, WebP или GIF.');
@@ -935,7 +936,7 @@ async function processGalleryImageFileJs(file) {
     throw new Error('Изображение после сжатия превышает 5 МБ.');
   }
   return {
-    filename: sanitizeGalleryFilenameJs(file.name, outExt),
+    filename: sanitizeGalleryFilenameJs(file.name, outExt, prefix),
     dataUrl: dataUrl,
     base64Body: base64Body
   };
@@ -957,7 +958,7 @@ async function isGithubRepoPublicJs(cfg) {
   }
 }
 
-async function uploadGalleryPhotoToGithubJs(cfg, fileName, base64Body) {
+async function uploadGalleryPhotoToGithubJs(cfg, fileName, base64Body, contextNote) {
   const repoPath = 'site/uploads/' + fileName;
   const url = 'https://api.github.com/repos/' +
     encodeURIComponent(cfg.owner) + '/' +
@@ -970,7 +971,7 @@ async function uploadGalleryPhotoToGithubJs(cfg, fileName, base64Body) {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      message: 'Загрузка фото ' + fileName + ' в галерею',
+      message: 'Загрузка фото ' + fileName + (contextNote || ' в галерею'),
       content: base64Body,
       branch: cfg.branch
     })
@@ -1180,26 +1181,139 @@ function renderReviewsEditor() {
     ta.placeholder = 'Текст отзыва';
     ta.addEventListener('input', (e) => { currentContent.reviewItems[idx].text = e.target.value; });
 
-    const bot = document.createElement('div');
-    bot.className = 'form-grid two-col';
-    bot.append(
-      mkLabeled(
-        'Иконка',
-        mkSelect(
-          [
-            { value: 'car', label: 'Автомобиль' },
-            { value: 'lift', label: 'Подъёмник' },
-            { value: 'wrench', label: 'Ремонт' },
-            { value: 'tire', label: 'Колесо' }
-          ],
-          rev.icon || 'car',
-          (v) => { currentContent.reviewItems[idx].icon = v; }
-        )
-      ),
-      mkLabeled('URL фото', mkInput('url', rev.src, 'URL фото (опционально)', (v) => { currentContent.reviewItems[idx].src = v; }))
+    const mediaRow = document.createElement('div');
+    mediaRow.className = 'gal-media-row';
+
+    const thumbBox = document.createElement('div');
+    thumbBox.className = 'gal-thumb-box';
+    const updateThumb = (srcVal) => {
+      thumbBox.replaceChildren();
+      const safeSrc = resolvePreviewImgSrcJs(srcVal);
+      if (safeSrc) {
+        const imgEl = document.createElement('img');
+        imgEl.className = 'gal-thumb-img';
+        imgEl.src = safeSrc;
+        imgEl.alt = 'Фото к отзыву ' + (rev.name || '');
+        thumbBox.appendChild(imgEl);
+      } else {
+        const emptyEl = document.createElement('span');
+        emptyEl.className = 'gal-thumb-empty';
+        emptyEl.textContent = 'Заглушка (' + (rev.icon || 'car') + ')';
+        thumbBox.appendChild(emptyEl);
+      }
+    };
+    updateThumb(rev.src);
+
+    const uploadCol = document.createElement('div');
+    uploadCol.className = 'gal-upload-col';
+
+    const iconSelect = mkSelect(
+      [
+        { value: 'car', label: 'Автомобиль' },
+        { value: 'lift', label: 'Подъёмник' },
+        { value: 'wrench', label: 'Ремонт' },
+        { value: 'tire', label: 'Колесо' }
+      ],
+      rev.icon || 'car',
+      (v) => {
+        currentContent.reviewItems[idx].icon = v;
+        if (!currentContent.reviewItems[idx].src) {
+          updateThumb('');
+        }
+      }
     );
 
-    card.append(top, mkLabeled('Текст отзыва', ta), bot);
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'btn-secondary btn-sm';
+    clearBtn.textContent = 'Очистить';
+    clearBtn.hidden = !rev.src;
+
+    const noteEl = document.createElement('p');
+    noteEl.className = 'gal-upload-note';
+    noteEl.hidden = true;
+
+    const srcInput = mkInput('text', rev.src, '/uploads/... или https://...', (v) => {
+      currentContent.reviewItems[idx].src = v;
+      clearBtn.hidden = !String(v || '').trim();
+      updateThumb(v);
+    });
+
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/jpeg,image/png,image/webp,image/gif';
+    fileInput.hidden = true;
+
+    const uploadBtn = document.createElement('button');
+    uploadBtn.type = 'button';
+    uploadBtn.className = 'btn-upload';
+    uploadBtn.textContent = sessionConfig ? 'Загрузить фото в GitHub' : 'Загрузить фото';
+
+    clearBtn.addEventListener('click', () => {
+      currentContent.reviewItems[idx].src = '';
+      srcInput.value = '';
+      clearBtn.hidden = true;
+      noteEl.hidden = true;
+      updateThumb('');
+    });
+
+    uploadBtn.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      uploadBtn.disabled = true;
+      uploadBtn.textContent = 'Загрузка…';
+      noteEl.hidden = true;
+      noteEl.classList.remove('is-error');
+      try {
+        const prepared = await processGalleryImageFileJs(f, 'rev');
+        if (sessionConfig) {
+          const uploaded = await uploadGalleryPhotoToGithubJs(
+            sessionConfig,
+            prepared.filename,
+            prepared.base64Body,
+            ' для отзыва'
+          );
+          currentContent.reviewItems[idx].src = uploaded.srcUrl;
+          srcInput.value = uploaded.srcUrl;
+          clearBtn.hidden = false;
+          updateThumb(uploaded.srcUrl);
+          noteEl.textContent = 'Фото загружено в GitHub (' + uploaded.repoPath + '). Нажмите «Сохранить и опубликовать».';
+          noteEl.hidden = false;
+        } else {
+          currentContent.reviewItems[idx].src = prepared.dataUrl;
+          srcInput.value = prepared.dataUrl;
+          clearBtn.hidden = false;
+          updateThumb(prepared.dataUrl);
+          noteEl.textContent = 'Режим превью: фото добавлено локально; в боевой админке сохраняется в GitHub (site/uploads/...).';
+          noteEl.hidden = false;
+        }
+      } catch (err) {
+        noteEl.textContent = err && err.message ? err.message : 'Ошибка загрузки файла.';
+        noteEl.classList.add('is-error');
+        noteEl.hidden = false;
+      } finally {
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = sessionConfig ? 'Загрузить фото в GitHub' : 'Загрузить фото';
+      }
+    });
+
+    const actionsRow = document.createElement('div');
+    actionsRow.className = 'gal-upload-actions';
+    actionsRow.append(srcInput, fileInput, uploadBtn, clearBtn);
+
+    const urlField = document.createElement('div');
+    urlField.className = 'field';
+    const urlLabel = document.createElement('span');
+    urlLabel.textContent = 'Файл фото (GitHub / URL)';
+    urlField.append(urlLabel, actionsRow);
+
+    uploadCol.append(mkLabeled('Иконка-заглушка', iconSelect), urlField, noteEl);
+    mediaRow.append(thumbBox, uploadCol);
+
+    card.append(top, mkLabeled('Текст отзыва', ta), mediaRow);
     box.appendChild(card);
   });
 }

@@ -1668,6 +1668,12 @@
         img.loading = 'lazy';
         img.decoding = 'async';
         img.draggable = false;
+        img.addEventListener('error', () => {
+          const fallbackArt = rvArt(r.icon, i);
+          if (img.src !== fallbackArt) {
+            img.src = fallbackArt;
+          }
+        });
         const srcTag = document.createElement('span');
         srcTag.className = 'rv-src';
         srcTag.textContent = r.from || '';
