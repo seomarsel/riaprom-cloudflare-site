@@ -29,12 +29,22 @@ function cleanPageUrl(raw) {
   }
 }
 
+function normalizeBotToken(raw) {
+  if (typeof raw !== 'string') return '';
+  let clean = raw.trim().replace(/^['"]+|['"]+$/g, '').trim();
+  if (/^bot\d{5,20}:/i.test(clean)) {
+    clean = clean.slice(3);
+  }
+  return clean;
+}
+
 function parseChatIds(raw) {
   if (typeof raw !== 'string' || !raw.trim()) return [];
   const seen = new Set();
   const list = [];
-  for (const part of raw.split(/[\s,;]+/)) {
-    const item = part.trim();
+  const unquoted = raw.trim().replace(/^['"]+|['"]+$/g, '');
+  for (const part of unquoted.split(/[\s,;]+/)) {
+    const item = part.trim().replace(/^['"]+|['"]+$/g, '');
     if (item && CHAT_ID_RE.test(item) && !seen.has(item)) {
       seen.add(item);
       list.push(item);
@@ -73,7 +83,7 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === '/api/telegram/status') {
-      const botToken = typeof env.TELEGRAM_BOT_TOKEN === 'string' ? env.TELEGRAM_BOT_TOKEN.trim() : '';
+      const botToken = normalizeBotToken(env.TELEGRAM_BOT_TOKEN);
       const chatIds = parseChatIds(env.TELEGRAM_CHAT_ID);
       const hasBotToken = BOT_TOKEN_RE.test(botToken);
       const hasChatId = chatIds.length > 0;
@@ -81,6 +91,8 @@ export default {
         configured: hasBotToken && hasChatId,
         hasBotToken,
         hasChatId,
+        botTokenPresent: typeof env.TELEGRAM_BOT_TOKEN === 'string' && env.TELEGRAM_BOT_TOKEN.trim().length > 0,
+        chatIdPresent: typeof env.TELEGRAM_CHAT_ID === 'string' && env.TELEGRAM_CHAT_ID.trim().length > 0,
       });
     }
 
@@ -116,7 +128,7 @@ export default {
         return jsonResponse({ ok: false, error: 'Укажите корректный номер телефона полностью.' }, 400);
       }
 
-      const botToken = typeof env.TELEGRAM_BOT_TOKEN === 'string' ? env.TELEGRAM_BOT_TOKEN.trim() : '';
+      const botToken = normalizeBotToken(env.TELEGRAM_BOT_TOKEN);
       const chatIds = parseChatIds(env.TELEGRAM_CHAT_ID);
       if (!BOT_TOKEN_RE.test(botToken) || chatIds.length === 0) {
         return jsonResponse(
