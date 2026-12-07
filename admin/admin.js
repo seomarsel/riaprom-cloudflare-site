@@ -835,6 +835,158 @@ function renderPricesEditor() {
   ed.appendChild(rowsWrap);
 }
 
+let repoIsPublicCache = null;
+
+function resolvePreviewImgSrcJs(raw) {
+  const t = String(raw || '').trim();
+  if (!t) return '';
+  if (t.startsWith('/') && !t.startsWith('//')) {
+    if (window.__PREVIEW_CONTENT__ && window.location && window.location.protocol === 'about:' && t.startsWith('/uploads/')) {
+      try {
+        if (window.parent && window.parent.location && window.parent.location.origin && window.parent.location.origin !== 'null') {
+          return window.parent.location.origin + t;
+        }
+      } catch {}
+    }
+    return t;
+  }
+  const low = t.toLowerCase();
+  if (low.startsWith('https://') || low.startsWith('http://')) return t;
+  if (/^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(t)) return t;
+  return '';
+}
+
+function sanitizeGalleryFilenameJs(rawName, ext) {
+  const base = String(rawName || '').split(/[\\/]/).pop().replace(/\.[^.]+$/, '').toLowerCase();
+  let tr = '';
+  for (let i = 0; i < base.length; i += 1) {
+    const ch = base[i];
+    tr += Object.prototype.hasOwnProperty.call(RU_TRANSLIT_MAP, ch) ? RU_TRANSLIT_MAP[ch] : ch;
+  }
+  const slug = tr.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'photo';
+  const suf = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+  return 'gal-' + slug + '-' + suf + '.' + ext;
+}
+
+function readFileAsDataUrlJs(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Не удалось прочитать файл.'));
+    reader.onerror = () => reject(new Error('Ошибка чтения файла.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadImgElementJs(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Не удалось открыть изображение.'));
+    img.src = src;
+  });
+}
+
+async function processGalleryImageFileJs(file) {
+  const mime = String(file.type || '').toLowerCase();
+  if (mime === 'image/svg+xml' || /\.svg$/i.test(file.name || '')) {
+    throw new Error('Формат SVG запрещён. Выберите JPG, PNG, WebP или GIF.');
+  }
+  const allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+  const allowedExt = /\.(jpe?g|png|webp|gif)$/i.test(file.name || '');
+  if (!allowedMimes.includes(mime) && !(mime === '' && allowedExt)) {
+    throw new Error('Допустимы только фото JPG, PNG, WebP или GIF.');
+  }
+  if (!file.size || file.size > 20 * 1024 * 1024) {
+    throw new Error('Размер файла должен быть до 20 МБ.');
+  }
+
+  let dataUrl = '';
+  let outExt = 'jpg';
+  if (mime === 'image/gif' || file.size <= 350 * 1024) {
+    dataUrl = await readFileAsDataUrlJs(file);
+    outExt = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : mime === 'image/gif' ? 'gif' : 'jpg';
+  } else {
+    const objUrl = URL.createObjectURL(file);
+    try {
+      const img = await loadImgElementJs(objUrl);
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      const scale = Math.min(1, 1600 / Math.max(w, h));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(w * scale));
+      canvas.height = Math.max(1, Math.round(h * scale));
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      dataUrl = canvas.toDataURL('image/webp', 0.86);
+      outExt = 'webp';
+      if (!dataUrl.startsWith('data:image/webp')) {
+        dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+        outExt = 'jpg';
+      }
+    } finally {
+      URL.revokeObjectURL(objUrl);
+    }
+  }
+
+  const comma = dataUrl.indexOf(',');
+  const base64Body = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
+  const approxBytes = Math.floor((base64Body.length * 3) / 4);
+  if (approxBytes > 5 * 1024 * 1024) {
+    throw new Error('Изображение после сжатия превышает 5 МБ.');
+  }
+  return {
+    filename: sanitizeGalleryFilenameJs(file.name, outExt),
+    dataUrl: dataUrl,
+    base64Body: base64Body
+  };
+}
+
+async function isGithubRepoPublicJs(cfg) {
+  if (repoIsPublicCache !== null) return repoIsPublicCache;
+  try {
+    const res = await fetch(
+      'https://api.github.com/repos/' + encodeURIComponent(cfg.owner) + '/' + encodeURIComponent(cfg.repo),
+      { headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + cfg.token } }
+    );
+    if (!res.ok) return false;
+    const info = await res.json();
+    repoIsPublicCache = info && info.private === false;
+    return Boolean(repoIsPublicCache);
+  } catch {
+    return false;
+  }
+}
+
+async function uploadGalleryPhotoToGithubJs(cfg, fileName, base64Body) {
+  const repoPath = 'site/uploads/' + fileName;
+  const url = 'https://api.github.com/repos/' +
+    encodeURIComponent(cfg.owner) + '/' +
+    encodeURIComponent(cfg.repo) + '/contents/' + repoPath;
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: {
+      Accept: 'application/vnd.github+json',
+      Authorization: 'Bearer ' + cfg.token,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      message: 'Загрузка фото ' + fileName + ' в галерею',
+      content: base64Body,
+      branch: cfg.branch
+    })
+  });
+  if (!res.ok) {
+    throw new Error('Ошибка загрузки фото в GitHub (' + res.status + ').');
+  }
+  const isPublic = await isGithubRepoPublicJs(cfg);
+  return {
+    repoPath: repoPath,
+    srcUrl: isPublic
+      ? 'https://raw.githubusercontent.com/' + encodeURIComponent(cfg.owner) + '/' + encodeURIComponent(cfg.repo) + '/' + encodeURIComponent(cfg.branch) + '/' + repoPath
+      : '/uploads/' + fileName
+  };
+}
+
 function renderGalleryEditor() {
   const box = document.getElementById('gallery-list');
   if (!box || !currentContent) return;
@@ -876,14 +1028,119 @@ function renderGalleryEditor() {
       })
     );
 
-    const bottom = document.createElement('div');
-    bottom.className = 'form-grid two-col';
-    bottom.append(
-      mkLabeled('Описание', mkInput('text', item.text, 'Подпись к фото', (v) => { currentContent.galleryItems[idx].text = v; })),
-      mkLabeled('URL фото', mkInput('url', item.src, 'URL изображения (опционально)', (v) => { currentContent.galleryItems[idx].src = v; }))
-    );
+    const mediaRow = document.createElement('div');
+    mediaRow.className = 'gal-media-row';
 
-    card.append(top, bottom);
+    const thumbBox = document.createElement('div');
+    thumbBox.className = 'gal-thumb-box';
+    const updateThumb = (srcVal) => {
+      thumbBox.replaceChildren();
+      const safeSrc = resolvePreviewImgSrcJs(srcVal);
+      if (safeSrc) {
+        const imgEl = document.createElement('img');
+        imgEl.className = 'gal-thumb-img';
+        imgEl.src = safeSrc;
+        imgEl.alt = item.title || 'Фото';
+        thumbBox.appendChild(imgEl);
+      } else {
+        const emptyEl = document.createElement('span');
+        emptyEl.className = 'gal-thumb-empty';
+        emptyEl.textContent = 'Заглушка (' + (item.icon || 'car') + ')';
+        thumbBox.appendChild(emptyEl);
+      }
+    };
+    updateThumb(item.src);
+
+    const uploadCol = document.createElement('div');
+    uploadCol.className = 'gal-upload-col';
+
+    const descInput = mkInput('text', item.text, 'Подпись к фото', (v) => { currentContent.galleryItems[idx].text = v; });
+
+    const srcInput = mkInput('text', item.src, '/uploads/... или https://...', (v) => {
+      currentContent.galleryItems[idx].src = v;
+      updateThumb(v);
+    });
+
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/jpeg,image/png,image/webp,image/gif';
+    fileInput.hidden = true;
+
+    const uploadBtn = document.createElement('button');
+    uploadBtn.type = 'button';
+    uploadBtn.className = 'btn-upload';
+    uploadBtn.textContent = sessionConfig ? 'Загрузить фото в GitHub' : 'Загрузить фото';
+
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'btn-secondary btn-sm';
+    clearBtn.textContent = 'Очистить';
+    clearBtn.hidden = !item.src;
+
+    const noteEl = document.createElement('p');
+    noteEl.className = 'gal-upload-note';
+    noteEl.hidden = true;
+
+    clearBtn.addEventListener('click', () => {
+      currentContent.galleryItems[idx].src = '';
+      srcInput.value = '';
+      clearBtn.hidden = true;
+      noteEl.hidden = true;
+      updateThumb('');
+    });
+
+    uploadBtn.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      uploadBtn.disabled = true;
+      uploadBtn.textContent = 'Загрузка…';
+      noteEl.hidden = true;
+      noteEl.classList.remove('is-error');
+      try {
+        const prepared = await processGalleryImageFileJs(f);
+        if (sessionConfig) {
+          const uploaded = await uploadGalleryPhotoToGithubJs(sessionConfig, prepared.filename, prepared.base64Body);
+          currentContent.galleryItems[idx].src = uploaded.srcUrl;
+          srcInput.value = uploaded.srcUrl;
+          clearBtn.hidden = false;
+          updateThumb(uploaded.srcUrl);
+          noteEl.textContent = 'Фото загружено в GitHub (' + uploaded.repoPath + '). Нажмите «Сохранить и опубликовать».';
+          noteEl.hidden = false;
+        } else {
+          currentContent.galleryItems[idx].src = prepared.dataUrl;
+          srcInput.value = prepared.dataUrl;
+          clearBtn.hidden = false;
+          updateThumb(prepared.dataUrl);
+          noteEl.textContent = 'Режим превью: фото добавлено локально; в боевой админке сохраняется в GitHub (site/uploads/...).';
+          noteEl.hidden = false;
+        }
+      } catch (err) {
+        noteEl.textContent = err && err.message ? err.message : 'Ошибка загрузки файла.';
+        noteEl.classList.add('is-error');
+        noteEl.hidden = false;
+      } finally {
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = sessionConfig ? 'Загрузить фото в GitHub' : 'Загрузить фото';
+      }
+    });
+
+    const actionsRow = document.createElement('div');
+    actionsRow.className = 'gal-upload-actions';
+    actionsRow.append(srcInput, fileInput, uploadBtn, clearBtn);
+
+    const urlField = document.createElement('div');
+    urlField.className = 'field';
+    const urlLabel = document.createElement('span');
+    urlLabel.textContent = 'Файл фото (GitHub / URL)';
+    urlField.append(urlLabel, actionsRow);
+
+    uploadCol.append(mkLabeled('Описание', descInput), urlField, noteEl);
+    mediaRow.append(thumbBox, uploadCol);
+
+    card.append(top, mediaRow);
     box.appendChild(card);
   });
 }

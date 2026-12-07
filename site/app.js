@@ -66,9 +66,21 @@
   function safeImgSrc(raw) {
     const t = String(raw || '').trim();
     if (!t) return '';
-    if (t.startsWith('/')) return t;
+    if (t.startsWith('/') && !t.startsWith('//')) {
+      if (window.__PREVIEW_BRIDGE__ && window.location && window.location.protocol === 'about:' && t.startsWith('/uploads/')) {
+        try {
+          if (window.parent && window.parent.location && window.parent.location.origin && window.parent.location.origin !== 'null') {
+            return window.parent.location.origin + t;
+          }
+        } catch (_) {}
+      }
+      return t;
+    }
     const low = t.toLowerCase();
-    if (low.startsWith('https://') || low.startsWith('http://') || low.startsWith('data:image/')) {
+    if (low.startsWith('https://') || low.startsWith('http://')) {
+      return t;
+    }
+    if (/^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(t)) {
       return t;
     }
     return '';
@@ -1426,6 +1438,13 @@
         img.loading = 'lazy';
         img.decoding = 'async';
         img.draggable = false;
+        img.addEventListener('error', () => {
+          const fallbackArt = galArt(p.icon, i);
+          if (img.src !== fallbackArt) {
+            p.img = fallbackArt;
+            img.src = fallbackArt;
+          }
+        });
 
         const zoom = document.createElement('span');
         zoom.className = 'gal-zoom';
