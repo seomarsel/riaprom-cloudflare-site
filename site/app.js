@@ -200,6 +200,12 @@
     const ul = document.getElementById('main-menu');
     if (!ul || !Array.isArray(navItems) || !navItems.length) return;
     const nav = $('#nav');
+    const burgerEl = $('#burger');
+    const closeNavMenu = () => {
+      if (nav) nav.classList.remove('open');
+      if (burgerEl) burgerEl.setAttribute('aria-expanded', 'false');
+      $$('.has-sub.open, .sub-has-child.open', ul).forEach((el) => el.classList.remove('open'));
+    };
     ul.replaceChildren();
 
     navItems.forEach((item) => {
@@ -225,8 +231,12 @@
         chev.appendChild(p);
         btn.appendChild(chev);
 
+        const hasNested = subs.some(
+          (s) => Array.isArray(s.subItems) && s.subItems.some((c) => c && c.label)
+        );
         const subUl = document.createElement('ul');
-        subUl.className = 'sub';
+        subUl.className = hasNested ? 'sub has-nested' : 'sub';
+
         subs.forEach((sub) => {
           const sLi = document.createElement('li');
           const sA = document.createElement('a');
@@ -234,11 +244,78 @@
           const resSub = resolveHref(rawSub, '#top');
           sA.href = resSub;
           applyLinkDataset(sA, rawSub, resSub);
-          sA.textContent = sub.label;
           sA.addEventListener('click', () => {
-            if (nav) nav.classList.remove('open');
+            closeNavMenu();
           });
-          sLi.appendChild(sA);
+
+          const children = Array.isArray(sub.subItems)
+            ? sub.subItems.filter((c) => c && c.label)
+            : [];
+          if (children.length > 0) {
+            sLi.className = 'sub-has-child';
+            const row = document.createElement('div');
+            row.className = 'sub-row';
+            const lblSpan = document.createElement('span');
+            lblSpan.className = 'sub-lbl';
+            lblSpan.textContent = sub.label;
+            sA.appendChild(lblSpan);
+
+            const tog = document.createElement('button');
+            tog.type = 'button';
+            tog.className = 'sub-tog';
+            tog.setAttribute('aria-label', 'Показать услуги раздела ' + sub.label);
+            tog.setAttribute('aria-expanded', 'false');
+            const sChev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            sChev.setAttribute('class', 'sub-chev');
+            sChev.setAttribute('viewBox', '0 0 10 10');
+            const sp = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            sp.setAttribute('d', 'M3 1l4 4-4 4');
+            sp.setAttribute('fill', 'none');
+            sp.setAttribute('stroke', 'currentColor');
+            sp.setAttribute('stroke-width', '1.8');
+            sp.setAttribute('stroke-linecap', 'round');
+            sp.setAttribute('stroke-linejoin', 'round');
+            sChev.appendChild(sp);
+            tog.appendChild(sChev);
+
+            tog.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const opened = sLi.classList.toggle('open');
+              tog.setAttribute('aria-expanded', String(opened));
+              $$('.sub-has-child', subUl).forEach((other) => {
+                if (other !== sLi) {
+                  other.classList.remove('open');
+                  const ob = $('.sub-tog', other);
+                  if (ob) ob.setAttribute('aria-expanded', 'false');
+                }
+              });
+            });
+
+            const lvl3 = document.createElement('ul');
+            lvl3.className = 'sub-lvl3';
+            children.forEach((child) => {
+              const cLi = document.createElement('li');
+              const cA = document.createElement('a');
+              const rawChild = safeHref(child.href, '#prices');
+              const resChild = resolveHref(rawChild, '#prices');
+              cA.href = resChild;
+              applyLinkDataset(cA, rawChild, resChild);
+              cA.textContent = child.label;
+              cA.addEventListener('click', () => {
+                closeNavMenu();
+              });
+              cLi.appendChild(cA);
+              lvl3.appendChild(cLi);
+            });
+
+            row.append(sA, tog);
+            sLi.append(row, lvl3);
+          } else {
+            if (sub.id === 'ns-all') sLi.className = 'sub-all';
+            sA.textContent = sub.label;
+            sLi.appendChild(sA);
+          }
           subUl.appendChild(sLi);
         });
 
@@ -264,7 +341,7 @@
         applyLinkDataset(a, rawTop, resTop);
         a.textContent = item.label;
         a.addEventListener('click', () => {
-          if (nav) nav.classList.remove('open');
+          closeNavMenu();
         });
         li.appendChild(a);
       }
@@ -957,6 +1034,13 @@
         if (btn) btn.setAttribute('aria-expanded', 'false');
       }
     });
+    if (!except) {
+      $$('.sub-has-child').forEach((li) => {
+        li.classList.remove('open');
+        const tb = $('.sub-tog', li);
+        if (tb) tb.setAttribute('aria-expanded', 'false');
+      });
+    }
   };
   $$('.has-sub').forEach((li) => {
     const b = $('button', li);
@@ -966,6 +1050,26 @@
       const open = li.classList.toggle('open');
       b.setAttribute('aria-expanded', String(open));
       closeAllMenuSubs(li);
+    });
+  });
+  $$('.sub-tog').forEach((tb) => {
+    tb.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const parentLi = tb.closest('.sub-has-child');
+      if (!parentLi) return;
+      const open = parentLi.classList.toggle('open');
+      tb.setAttribute('aria-expanded', String(open));
+      const parentUl = parentLi.parentElement;
+      if (parentUl) {
+        $$('.sub-has-child', parentUl).forEach((other) => {
+          if (other !== parentLi) {
+            other.classList.remove('open');
+            const ob = $('.sub-tog', other);
+            if (ob) ob.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
     });
   });
   document.addEventListener('click', () => closeAllMenuSubs());
@@ -1111,6 +1215,29 @@
       const target = $('#p' + p.dataset.i);
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+  }
+  const openPriceAnchorIfMatch = (hashStr) => {
+    const m = /^#p(\d+)$/.exec(hashStr || '');
+    if (m) {
+      setOpen(m[1], true);
+      const target = $('#p' + m[1]);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+  const mainMenuEl = $('#main-menu');
+  if (mainMenuEl) {
+    mainMenuEl.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href^="#p"]');
+      if (!a) return;
+      const href = a.getAttribute('href') || '';
+      if (/^#p\d+$/.test(href) && $('#p' + href.slice(2))) {
+        e.preventDefault();
+        openPriceAnchorIfMatch(href);
+      }
+    });
+  }
+  if (window.location.hash && /^#p\d+$/.test(window.location.hash)) {
+    setTimeout(() => openPriceAnchorIfMatch(window.location.hash), 60);
   }
 
   /* ---------- футер: навигация по блокам цен ---------- */
