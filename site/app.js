@@ -2,6 +2,8 @@
   const ROOT_PREFIX = (document.body && document.body.dataset && document.body.dataset.rootPrefix) || '';
   const CURRENT_SVC_SLUG = (document.body && document.body.dataset && document.body.dataset.serviceSlug) || '';
   const CURRENT_SVC_ID = (document.body && document.body.dataset && document.body.dataset.serviceId) || '';
+  const CURRENT_PAGE_SLUG = (document.body && document.body.dataset && document.body.dataset.pageSlug) || '';
+  const CURRENT_PAGE_ID = (document.body && document.body.dataset && document.body.dataset.pageId) || '';
 
   const ACCENT_MAP = {
     terracotta: { primary: '#e01e1e', hover: '#b81414' },
@@ -53,6 +55,9 @@
     if (t.startsWith('#') || t.startsWith('/')) return t;
     const low = t.toLowerCase();
     if (low.startsWith('https://') || low.startsWith('http://') || low.startsWith('tel:') || low.startsWith('mailto:')) {
+      return t;
+    }
+    if (/^(?:\.\.\/|\.\/)?[a-z0-9_/-]+\.html(?:#[a-z0-9_-]+)?$/i.test(t)) {
       return t;
     }
     return fallback || '#contacts';
@@ -110,16 +115,54 @@
     return out.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 72) || 'service';
   }
 
-  function resolveHref(raw, fallback, onPageAnchors) {
+  function resolveHref(raw, fallback) {
     const h = safeHref(raw, fallback || '#contacts');
-    if (!ROOT_PREFIX) return h;
-    const allowed = Array.isArray(onPageAnchors) ? onPageAnchors : ['#contacts'];
+    const isSubPage = Boolean(CURRENT_SVC_SLUG || CURRENT_PAGE_SLUG);
     if (h.startsWith('#')) {
-      if (allowed.includes(h)) return h;
+      if (!isSubPage) return h;
+      const targetId = h.slice(1);
+      if (targetId && document.getElementById(targetId)) return h;
       if (h === '#top') return ROOT_PREFIX + 'index.html';
       return ROOT_PREFIX + 'index.html' + h;
     }
+    if (
+      ROOT_PREFIX &&
+      !h.startsWith('/') &&
+      !h.startsWith('../') &&
+      !/^(?:https?:|tel:|mailto:)/i.test(h)
+    ) {
+      return ROOT_PREFIX + h.replace(/^\.\//, '');
+    }
     return h;
+  }
+
+  function applyLinkDataset(a, rawHref, resolvedHref) {
+    if (rawHref.startsWith('#')) {
+      const targetId = rawHref.slice(1);
+      const isSubPage = Boolean(CURRENT_SVC_SLUG || CURRENT_PAGE_SLUG);
+      if (isSubPage && (!targetId || !document.getElementById(targetId))) {
+        a.dataset.homeLink = '1';
+        a.dataset.hash = rawHref;
+      }
+      return;
+    }
+    const relMatch = /^(?:\.\.\/|\.\/)?([a-z0-9_-]+)\.html(?:#([a-z0-9_-]+))?$/i.exec(rawHref);
+    if (relMatch) {
+      const slug = relMatch[1].toLowerCase();
+      const hash = relMatch[2] ? '#' + relMatch[2] : '';
+      if (slug === 'index') {
+        a.dataset.homeLink = '1';
+        a.dataset.hash = hash || '#top';
+      } else {
+        a.dataset.pageSlug = slug;
+        if (hash) a.dataset.hash = hash;
+      }
+      return;
+    }
+    const svcMatch = /^(?:\.\.\/|\.\/)?services\/([a-z0-9_-]+)\.html$/i.exec(resolvedHref);
+    if (svcMatch) {
+      a.dataset.serviceSlug = svcMatch[1];
+    }
   }
 
   function renderSocialBlocks(links) {
@@ -187,11 +230,10 @@
         subs.forEach((sub) => {
           const sLi = document.createElement('li');
           const sA = document.createElement('a');
-          sA.href = resolveHref(sub.href, '#top');
-          if (ROOT_PREFIX && sub.href && sub.href.startsWith('#') && sub.href !== '#contacts') {
-            sA.dataset.homeLink = '1';
-            sA.dataset.hash = sub.href;
-          }
+          const rawSub = safeHref(sub.href, '#top');
+          const resSub = resolveHref(rawSub, '#top');
+          sA.href = resSub;
+          applyLinkDataset(sA, rawSub, resSub);
           sA.textContent = sub.label;
           sA.addEventListener('click', () => {
             if (nav) nav.classList.remove('open');
@@ -216,11 +258,10 @@
         li.append(btn, subUl);
       } else {
         const a = document.createElement('a');
-        a.href = resolveHref(item.href, '#top');
-        if (ROOT_PREFIX && (!item.href || (item.href.startsWith('#') && item.href !== '#contacts'))) {
-          a.dataset.homeLink = '1';
-          a.dataset.hash = item.href || '#top';
-        }
+        const rawTop = safeHref(item.href, '#top');
+        const resTop = resolveHref(rawTop, '#top');
+        a.href = resTop;
+        applyLinkDataset(a, rawTop, resTop);
         a.textContent = item.label;
         a.addEventListener('click', () => {
           if (nav) nav.classList.remove('open');
@@ -437,18 +478,122 @@
     }
   }
 
+  function hydrateCustomPage(data) {
+    const titleEl = document.getElementById('pg-page-title');
+    if (!titleEl || !Array.isArray(data.customPages)) return;
+    const pg = data.customPages.find(
+      (item) => item && (item.slug === CURRENT_PAGE_SLUG || item.id === CURRENT_PAGE_ID),
+    );
+    if (!pg) return;
+
+    const brand = data.brandName || 'Автоцентр РиаПром';
+    document.title = pg.seoTitle || (pg.title + ' — ' + brand);
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && pg.seoDescription) {
+      metaDesc.setAttribute('content', pg.seoDescription);
+    }
+
+    setText('pg-nav-crumb', pg.navLabel || pg.title);
+    setText('pg-eyebrow', pg.eyebrow);
+    setText('pg-page-title', pg.title);
+    setText('pg-lead', pg.lead);
+    setText('pg-sec-heading', pg.sectionHeading);
+    setText('pg-hl-heading', pg.highlightsHeading);
+    setText('pg-cards-heading', pg.cardsHeading);
+    setText('pg-cta-heading', pg.ctaHeading);
+    setText('pg-cta-text', pg.ctaText);
+    setText('pg-cta-btn', pg.ctaBtnText);
+
+    const factsBox = document.getElementById('pg-facts');
+    if (factsBox && Array.isArray(pg.facts)) {
+      factsBox.replaceChildren();
+      pg.facts.forEach((f) => {
+        if (!f || (!f.label && !f.value)) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'svc-fact';
+        const sm = document.createElement('small');
+        sm.textContent = f.label || '';
+        const st = document.createElement('strong');
+        st.textContent = f.value || '';
+        wrap.append(sm, st);
+        factsBox.appendChild(wrap);
+      });
+    }
+
+    const introBox = document.getElementById('pg-intro-text');
+    if (introBox && typeof pg.introText === 'string') {
+      const paras = pg.introText.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+      if (paras.length) {
+        introBox.replaceChildren();
+        paras.forEach((text) => {
+          const p = document.createElement('p');
+          p.textContent = text;
+          introBox.appendChild(p);
+        });
+      }
+    }
+
+    const hlList = document.getElementById('pg-hl-list');
+    if (hlList && Array.isArray(pg.highlights)) {
+      hlList.replaceChildren();
+      pg.highlights.forEach((item) => {
+        if (!item || !String(item).trim()) return;
+        const li = document.createElement('li');
+        li.textContent = String(item).trim();
+        hlList.appendChild(li);
+      });
+    }
+
+    const cardsBox = document.getElementById('pg-cards-grid');
+    if (cardsBox && Array.isArray(pg.cards)) {
+      cardsBox.replaceChildren();
+      pg.cards.forEach((card) => {
+        const art = document.createElement('article');
+        art.className = 'ab-card';
+        if (card.badge) {
+          const bdg = document.createElement('span');
+          bdg.className = 'pg-card-badge';
+          bdg.textContent = card.badge;
+          art.appendChild(bdg);
+        }
+        const h3 = document.createElement('h3');
+        h3.textContent = card.title || '';
+        art.appendChild(h3);
+        if (card.subtitle) {
+          const sub = document.createElement('p');
+          sub.className = 'pg-card-sub';
+          sub.textContent = card.subtitle;
+          art.appendChild(sub);
+        }
+        if (card.text) {
+          const p = document.createElement('p');
+          p.textContent = card.text;
+          art.appendChild(p);
+        }
+        if (card.meta) {
+          const meta = document.createElement('div');
+          meta.className = 'pg-card-meta';
+          meta.textContent = card.meta;
+          art.appendChild(meta);
+        }
+        cardsBox.appendChild(art);
+      });
+    }
+  }
+
   let rebuildGalleryFn = null;
   let rebuildReviewsFn = null;
 
   function applyContent(data) {
     if (!data || typeof data !== 'object') return;
     const isServicePage = Boolean(document.getElementById('svc-page-title'));
+    const isCustomPage = Boolean(document.getElementById('pg-page-title'));
 
     const theme = ACCENT_MAP[data.accentTheme] || ACCENT_MAP.terracotta;
     document.body.style.setProperty('--red', theme.primary);
     document.body.style.setProperty('--red-d', theme.hover);
 
-    if (data.brandName && !isServicePage) {
+    if (data.brandName && !isServicePage && !isCustomPage) {
       document.title = data.brandName + ' — ремонт ходовой, ремонт двигателя, ТО';
     }
     if (data.brandName) {
@@ -583,6 +728,10 @@
       hydrateServicePage(data);
     }
 
+    if (isCustomPage) {
+      hydrateCustomPage(data);
+    }
+
     if (Array.isArray(data.galleryItems) && data.galleryItems.length) {
       PHOTOS = data.galleryItems.map((item) => ({
         src: safeImgSrc(item.src),
@@ -714,15 +863,13 @@
               li.appendChild(btn);
             } else {
               const rawHref = safeHref(lnk.href, '#top');
+              const resolved = resolveHref(rawHref, '#top');
               const a = document.createElement('a');
-              a.href = resolveHref(rawHref, '#top');
+              a.href = resolved;
               a.textContent = lnk.label;
-              if (ROOT_PREFIX && rawHref.startsWith('#') && rawHref !== '#contacts') {
-                a.dataset.homeLink = '1';
-                a.dataset.hash = rawHref;
-              }
+              applyLinkDataset(a, rawHref, resolved);
               const matchP = /^#p(\d+)$/.exec(rawHref);
-              if (matchP) a.dataset.p = matchP[1];
+              if (matchP && !a.dataset.homeLink) a.dataset.p = matchP[1];
               li.appendChild(a);
             }
             ul.appendChild(li);
@@ -756,23 +903,39 @@
       const svcLink = e.target.closest('a[data-service-slug]');
       if (svcLink && svcLink.dataset.serviceSlug) {
         e.preventDefault();
-        window.parent.postMessage({ type: 'edgepress:navigate', serviceSlug: svcLink.dataset.serviceSlug }, '*');
+        window.parent.postMessage({ type: 'edgepress:navigate', serviceSlug: svcLink.dataset.serviceSlug, pageSlug: null }, '*');
+        return;
+      }
+      const pageLink = e.target.closest('a[data-page-slug]');
+      if (pageLink && pageLink.dataset.pageSlug) {
+        e.preventDefault();
+        window.parent.postMessage({ type: 'edgepress:navigate', pageSlug: pageLink.dataset.pageSlug, serviceSlug: null, hash: pageLink.dataset.hash || null }, '*');
         return;
       }
       const homeLink = e.target.closest('a[data-home-link]');
       if (homeLink) {
         e.preventDefault();
-        window.parent.postMessage({ type: 'edgepress:navigate', serviceSlug: null, hash: homeLink.dataset.hash || '#top' }, '*');
+        window.parent.postMessage({ type: 'edgepress:navigate', serviceSlug: null, pageSlug: null, hash: homeLink.dataset.hash || '#top' }, '*');
         return;
       }
-      if (ROOT_PREFIX) {
-        const anyA = e.target.closest('a[href]');
-        if (anyA) {
-          const href = anyA.getAttribute('href') || '';
-          if (href.startsWith(ROOT_PREFIX + 'index.html')) {
-            e.preventDefault();
-            const hashPart = href.includes('#') ? '#' + href.split('#')[1] : '#top';
-            window.parent.postMessage({ type: 'edgepress:navigate', serviceSlug: null, hash: hashPart }, '*');
+      const anyA = e.target.closest('a[href]');
+      if (anyA) {
+        const href = anyA.getAttribute('href') || '';
+        const svcPath = /^(?:\.\.\/|\.\/)?services\/([a-z0-9_-]+)\.html$/i.exec(href);
+        if (svcPath) {
+          e.preventDefault();
+          window.parent.postMessage({ type: 'edgepress:navigate', serviceSlug: svcPath[1], pageSlug: null }, '*');
+          return;
+        }
+        const pgPath = /^(?:\.\.\/|\.\/)?([a-z0-9_-]+)\.html(?:#([a-z0-9_-]+))?$/i.exec(href);
+        if (pgPath) {
+          e.preventDefault();
+          const slug = pgPath[1].toLowerCase();
+          const hashPart = pgPath[2] ? '#' + pgPath[2] : null;
+          if (slug === 'index') {
+            window.parent.postMessage({ type: 'edgepress:navigate', serviceSlug: null, pageSlug: null, hash: hashPart || '#top' }, '*');
+          } else {
+            window.parent.postMessage({ type: 'edgepress:navigate', pageSlug: slug, serviceSlug: null, hash: hashPart }, '*');
           }
         }
       }

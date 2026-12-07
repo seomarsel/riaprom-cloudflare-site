@@ -470,3 +470,18 @@ button{font-family:inherit;cursor:pointer}
   .svc-detail{padding:44px 0 28px}
   .svc-box{padding:24px 20px}
 }
+
+/* ---------- custom inner pages ---------- */
+.pg-section{padding:64px 0 44px;scroll-margin-top:110px}
+.pg-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;align-items:start;margin-bottom:48px}
+.pg-cards-head{margin:0 0 22px}
+.pg-cards-head h2{font-size:clamp(24px,3.2vw,34px);font-weight:700;margin:0}
+.pg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px;margin-bottom:44px}
+.pg-card-badge{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(224,30,30,.12);color:var(--red,#e01e1e);font-size:12px;font-weight:700;letter-spacing:.04em;margin-bottom:10px}
+.pg-card-sub{font-size:13.5px;font-weight:600;color:var(--muted);margin:0 0 10px}
+.pg-card-meta{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--red,#e01e1e)}
+@media (max-width:900px){
+  .pg-section{padding:44px 0 32px}
+  .pg-grid{grid-template-columns:1fr;margin-bottom:32px}
+  .pg-cards{margin-bottom:30px}
+}

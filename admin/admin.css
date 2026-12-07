@@ -631,6 +631,10 @@ h3 {
   height: 16px;
 }
 
+.row-fact {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
 @media (max-width: 680px) {
   .form-grid.two-col,
   .svc-filter-bar,
@@ -644,7 +648,8 @@ h3 {
   .row-gallery-drag,
   .row-review,
   .row-review-drag,
-  .row-footer-link {
+  .row-footer-link,
+  .row-fact {
     grid-template-columns: 1fr;
   }
   .drag-handle {

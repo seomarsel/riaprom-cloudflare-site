@@ -91,7 +91,11 @@
                 <span>4) Услуги</span>
                 <span id="nav-services-count" class="nav-count">0</span>
               </button>
-              <button type="button" class="nav-btn" data-sec="footer">5) Футер</button>
+              <button type="button" class="nav-btn" data-sec="pages">
+                <span>5) Страницы сайта</span>
+                <span id="nav-pages-count" class="nav-count">0</span>
+              </button>
+              <button type="button" class="nav-btn" data-sec="footer">6) Футер</button>
             </nav>
           </aside>
 
@@ -396,10 +400,29 @@
               </div>
             </div>
 
-            <!-- 5) Футер -->
+            <!-- 5) Страницы сайта -->
+            <div class="sec-pane" data-pane="pages" hidden>
+              <div class="pane-head pane-head-flex">
+                <div>
+                  <h2>5) Страницы сайта</h2>
+                  <p class="muted">Отдельные разделы сайта (Акции, Работы, Отзывы, О нас, Контакты, Услуги, Политика и новые страницы). Можно менять тексты, карточки и URL.</p>
+                </div>
+                <button type="button" id="add-custom-page-btn" class="btn-secondary btn-sm">+ Добавить страницу</button>
+              </div>
+              <div class="svc-filter-bar">
+                <input type="search" id="pages-search" placeholder="Поиск страницы по заголовку или URL..." />
+                <span id="pages-count-label" class="muted" style="align-self:center;font-weight:600;text-align:right"></span>
+              </div>
+              <div class="svc-admin-split">
+                <div id="pages-list" class="svc-admin-list"></div>
+                <div id="pages-editor" class="svc-admin-detail item-card"></div>
+              </div>
+            </div>
+
+            <!-- 6) Футер -->
             <div class="sec-pane" data-pane="footer" hidden>
               <div class="pane-head">
-                <h2>5) Футер</h2>
+                <h2>6) Футер</h2>
                 <p class="muted">Заголовок подвала, колонки ссылок и строка копирайта.</p>
               </div>
               <div class="form-grid two-col">
