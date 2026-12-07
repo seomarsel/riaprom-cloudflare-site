@@ -132,9 +132,9 @@
     const isSubPage = Boolean(CURRENT_SVC_SLUG || CURRENT_PAGE_SLUG);
     if (h.startsWith('#')) {
       if (!isSubPage) return h;
+      if (h === '#top') return ROOT_PREFIX + 'index.html';
       const targetId = h.slice(1);
       if (targetId && document.getElementById(targetId)) return h;
-      if (h === '#top') return ROOT_PREFIX + 'index.html';
       return ROOT_PREFIX + 'index.html' + h;
     }
     if (
@@ -152,7 +152,7 @@
     if (rawHref.startsWith('#')) {
       const targetId = rawHref.slice(1);
       const isSubPage = Boolean(CURRENT_SVC_SLUG || CURRENT_PAGE_SLUG);
-      if (isSubPage && (!targetId || !document.getElementById(targetId))) {
+      if (isSubPage && (rawHref === '#top' || !targetId || !document.getElementById(targetId))) {
         a.dataset.homeLink = '1';
         a.dataset.hash = rawHref;
       }
