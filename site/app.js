@@ -1,4 +1,5 @@
 (() => {
+  const GH_SOURCE = {"owner":"seomarsel","repo":"riaprom-cloudflare-site","branch":"main"};
   const ROOT_PREFIX = (document.body && document.body.dataset && document.body.dataset.rootPrefix) || '';
   const CURRENT_SVC_SLUG = (document.body && document.body.dataset && document.body.dataset.serviceSlug) || '';
   const CURRENT_SVC_ID = (document.body && document.body.dataset && document.body.dataset.serviceId) || '';
@@ -970,20 +971,63 @@
     }
   }
 
+  async function fetchGithubLiveContent() {
+    if (!GH_SOURCE || !GH_SOURCE.owner || !GH_SOURCE.repo) return null;
+    const branch = GH_SOURCE.branch || 'main';
+    const ownerEnc = encodeURIComponent(GH_SOURCE.owner);
+    const repoEnc = encodeURIComponent(GH_SOURCE.repo);
+    const branchEnc = encodeURIComponent(branch);
+    const bust = Date.now();
+    try {
+      const apiUrl = 'https://api.github.com/repos/' + ownerEnc + '/' + repoEnc +
+        '/contents/site/data/content.json?ref=' + branchEnc + '&t=' + bust;
+      const apiRes = await fetch(apiUrl, {
+        headers: { Accept: 'application/vnd.github.raw+json' },
+        cache: 'no-store'
+      });
+      if (apiRes.ok) {
+        return await apiRes.json();
+      }
+    } catch (_) {
+      /* Fallback to raw.githubusercontent.com */
+    }
+    try {
+      const rawUrl = 'https://raw.githubusercontent.com/' + ownerEnc + '/' + repoEnc + '/' +
+        branchEnc + '/site/data/content.json?t=' + bust;
+      const rawRes = await fetch(rawUrl, { cache: 'no-store' });
+      if (rawRes.ok) {
+        return await rawRes.json();
+      }
+    } catch (_) {
+      /* Ignore unreachable or private repository */
+    }
+    return null;
+  }
+
   async function initContentHydration() {
     if (window.__INITIAL_CONTENT__) {
       applyContent(window.__INITIAL_CONTENT__);
       return;
     }
+    let localData = null;
     try {
       const dataUrl = (ROOT_PREFIX || './') + 'data/content.json?t=' + Date.now();
       const response = await fetch(dataUrl, { cache: 'no-store' });
       if (response.ok) {
-        const json = await response.json();
-        applyContent(json);
+        localData = await response.json();
+        applyContent(localData);
       }
     } catch (_) {
       /* Fallback to static HTML defaults */
+    }
+
+    const remoteData = await fetchGithubLiveContent();
+    if (remoteData && typeof remoteData === 'object') {
+      const localTs = localData && localData.updatedAt ? Date.parse(localData.updatedAt) : 0;
+      const remoteTs = remoteData.updatedAt ? Date.parse(remoteData.updatedAt) : 0;
+      if (!localData || (Number.isFinite(remoteTs) && (!Number.isFinite(localTs) || remoteTs > localTs))) {
+        applyContent(remoteData);
+      }
     }
   }
 

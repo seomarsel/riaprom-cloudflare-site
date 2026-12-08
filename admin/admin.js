@@ -2013,22 +2013,46 @@ async function commitRepoContent(cfg, contentObj) {
     encodeURIComponent(cfg.repo) + '/contents/' + CONTENT_PATH;
 
   contentObj.updatedAt = new Date().toISOString();
-  const body = {
+  const encodeBody = (sha) => JSON.stringify({
     message: 'Обновление контента через админ-панель',
     content: encodeBase64Utf8(JSON.stringify(contentObj, null, 2)),
-    sha: currentSha,
+    sha: sha,
     branch: cfg.branch
-  };
+  });
 
-  const response = await fetch(url, {
+  let response = await fetch(url, {
     method: 'PUT',
     headers: {
       Accept: 'application/vnd.github+json',
       Authorization: 'Bearer ' + cfg.token,
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify(body)
+    body: encodeBody(currentSha)
   });
+
+  if (response.status === 409) {
+    const headRes = await fetch(url + '?ref=' + encodeURIComponent(cfg.branch), {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: 'Bearer ' + cfg.token
+      }
+    });
+    if (headRes.ok) {
+      const headPayload = await headRes.json();
+      if (headPayload && headPayload.sha) {
+        currentSha = headPayload.sha;
+        response = await fetch(url, {
+          method: 'PUT',
+          headers: {
+            Accept: 'application/vnd.github+json',
+            Authorization: 'Bearer ' + cfg.token,
+            'Content-Type': 'application/json'
+          },
+          body: encodeBody(currentSha)
+        });
+      }
+    }
+  }
 
   if (!response.ok) {
     throw new Error('Не удалось сохранить изменения (' + response.status + ')');
@@ -2251,7 +2275,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     try {
       await commitRepoContent(sessionConfig, currentContent);
-      showStatus('Изменения отправлены в GitHub. Cloudflare Pages обновит публичный сайт в течение ~15 секунд.', false);
+      showStatus('Изменения сохранены в GitHub и сразу применяются на публичном сайте (обновите страницу сайта).', false);
     } catch (err) {
       showStatus(err.message, true);
     }
