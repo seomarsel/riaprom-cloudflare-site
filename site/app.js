@@ -827,12 +827,16 @@
     }
 
     if (Array.isArray(data.galleryItems) && data.galleryItems.length) {
-      PHOTOS = data.galleryItems.map((item) => ({
-        src: safeImgSrc(item.src),
-        icon: item.icon || 'car',
-        title: item.title || '',
-        text: item.text || ''
-      }));
+      PHOTOS = data.galleryItems.map((item) => {
+        const cleanSrc = safeImgSrc(item.src);
+        return {
+          src: cleanSrc,
+          img: cleanSrc || '',
+          icon: item.icon || 'car',
+          title: item.title || '',
+          text: item.text || ''
+        };
+      });
       if (rebuildGalleryFn) rebuildGalleryFn();
     }
 
@@ -1594,6 +1598,9 @@
     rebuildGalleryFn = () => {
       const nextSig = galListSignature(PHOTOS);
       if (galTrack.children.length > 0 && nextSig === renderedGalSignature) {
+        PHOTOS.forEach((p, i) => {
+          p.img = safeImgSrc(p.src) || galArt(p.icon, i);
+        });
         return;
       }
       renderedGalSignature = nextSig;
@@ -1659,7 +1666,7 @@
       cur = ((i % N) + N) % N;
       const p = PHOTOS[cur];
       if (!p) return;
-      if (lbImg) { lbImg.src = p.img || galArt(p.icon, cur); lbImg.alt = p.title || ''; }
+      if (lbImg) { lbImg.src = p.img || safeImgSrc(p.src) || galArt(p.icon, cur); lbImg.alt = p.title || ''; }
       if (lbCap) {
         const small = document.createElement('small');
         small.textContent = p.text || '';
