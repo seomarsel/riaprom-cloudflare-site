@@ -4579,9 +4579,9 @@
     {
       "id": "rev-2",
       "name": "Артём",
-      "car": "Porsche Macan",
+      "car": "Hyundai Solaris",
       "from": "2ГИС",
-      "src": "",
+      "src": "https://raw.githubusercontent.com/seomarsel/riaprom-cloudflare-site/main/site/uploads/rev-06101103-9552-4579-b302-0556e29e3d80-mxeu12e5-4e4y.webp",
       "icon": "lift",
       "text": "Неоднократно бывал в этом сервисе. Высокая компетентность мастеров и качество, которое я получаю по ремонту автомобиля, сопоставимы с дилерским. Мастер знает и умеет от ремонта электрики до разбора мотора и коробки, всегда подскажет, что нужно делать срочно, а что можно отложить."
     },
@@ -4590,7 +4590,7 @@
       "name": "Виталий",
       "car": "Lada Granta Sport",
       "from": "Яндекс",
-      "src": "",
+      "src": "https://raw.githubusercontent.com/seomarsel/riaprom-cloudflare-site/main/site/uploads/rev-2026-12-08-12-21-31-mxeu2g94-zjg3.webp",
       "icon": "car",
       "text": "Обращаюсь уже не первый раз и каждый раз остаюсь доволен качеством обслуживания. Хочу отметить администратора — он всегда готов помочь в решении любых вопросов. Каждый этап ремонта на связи с клиентом. Свою машину доверяю только им."
     },
@@ -4599,7 +4599,7 @@
       "name": "Марина",
       "car": "Kia Rio",
       "from": "2ГИС",
-      "src": "",
+      "src": "https://raw.githubusercontent.com/seomarsel/riaprom-cloudflare-site/main/site/uploads/rev-578924ca-bbf6-4bf7-9a67-03642b425868-mxeu1o1l-7q8v.webp",
       "icon": "tire",
       "text": "Делали ремонт ходовой: меняли рычаги и стойки стабилизатора. Показали старые детали, объяснили, что именно изношено. Сроки выдержали, о каждом этапе предупреждали по телефону."
     },
@@ -4608,7 +4608,7 @@
       "name": "Ильдар",
       "car": "Toyota Camry",
       "from": "Яндекс",
-      "src": "",
+      "src": "https://raw.githubusercontent.com/seomarsel/riaprom-cloudflare-site/main/site/uploads/rev-2026-12-08-13-12-49-mxeu2zw6-bk8c.webp",
       "icon": "wrench",
       "text": "Приехал на плановое ТО. Сделали быстро, показали замененные детали, объяснили, что стоит поменять в ближайшее время, а что подождёт. Без навязывания лишнего — это дорогого стоит."
     },
@@ -4617,7 +4617,7 @@
       "name": "Екатерина",
       "car": "Hyundai Solaris",
       "from": "2ГИС",
-      "src": "",
+      "src": "https://raw.githubusercontent.com/seomarsel/riaprom-cloudflare-site/main/site/uploads/rev-2026-12-08-13-01-28-mxeu422i-1af6.webp",
       "icon": "wrench",
       "text": "Обращалась с ремонтом двигателя. Мастер сразу назвал причину неисправности и точную стоимость, гарантию на работы дали письменно. Машина работает как новая, обязательно вернусь."
     }
@@ -4893,5 +4893,5 @@
     }
   ],
   "footerNote": "© 2026 Автоцентр РиаПром. Все права защищены.",
-  "updatedAt": "2026-12-08T15:05:12.928Z"
+  "updatedAt": "2026-12-08T15:08:58.066Z"
 }
