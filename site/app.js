@@ -64,6 +64,44 @@
     return fallback || '#contacts';
   }
 
+  function resolveCanonicalHref(raw, defaultPath) {
+    const fallback = defaultPath.startsWith('/') ? defaultPath : '/' + defaultPath;
+    const t = String(raw || '').trim();
+    if (!t) return fallback;
+    if (/[\u0000-\u001f\u007f<>"'`]/.test(t)) return fallback;
+    const low = t.toLowerCase();
+    if (low.startsWith('https://') || low.startsWith('http://')) {
+      try {
+        const parsed = new URL(t);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.toString();
+      } catch (_) {
+        return fallback;
+      }
+      return fallback;
+    }
+    if (t.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(t)) return fallback;
+    const withSlash = t.startsWith('/') ? t : '/' + t;
+    if (withSlash.indexOf('..') !== -1) return fallback;
+    return withSlash;
+  }
+
+  function setCanonicalHref(raw, defaultPath) {
+    const el = document.getElementById('seo-canonical');
+    if (!el) return;
+    const canonical = resolveCanonicalHref(raw, defaultPath);
+    let finalHref = canonical;
+    if (
+      canonical.startsWith('/') &&
+      window.location &&
+      /^https?:$/i.test(window.location.protocol) &&
+      window.location.origin &&
+      window.location.origin !== 'null'
+    ) {
+      finalHref = window.location.origin + canonical;
+    }
+    el.setAttribute('href', finalHref);
+  }
+
   function safeImgSrc(raw) {
     const t = String(raw || '').trim();
     if (!t) return '';
@@ -501,6 +539,7 @@
     if (metaDesc && svc.seoDescription) {
       metaDesc.setAttribute('content', svc.seoDescription);
     }
+    setCanonicalHref(svc.seoCanonical, '/services/' + (svc.slug || CURRENT_SVC_SLUG));
 
     setText('svc-cat-crumb', svc.categoryTitle);
     setText('svc-title-crumb', svc.title);
@@ -586,6 +625,7 @@
     if (metaDesc && pg.seoDescription) {
       metaDesc.setAttribute('content', pg.seoDescription);
     }
+    setCanonicalHref(pg.seoCanonical, '/' + (pg.slug || CURRENT_PAGE_SLUG));
 
     setText('pg-nav-crumb', pg.navLabel || pg.title);
     setText('pg-eyebrow', pg.eyebrow);
@@ -689,6 +729,9 @@
 
     if (data.brandName && !isServicePage && !isCustomPage) {
       document.title = data.brandName + ' — ремонт ходовой, ремонт двигателя, ТО';
+    }
+    if (!isServicePage && !isCustomPage) {
+      setCanonicalHref(data.seoCanonical, '/');
     }
     if (data.brandName) {
       setText('site-brand', data.brandName);

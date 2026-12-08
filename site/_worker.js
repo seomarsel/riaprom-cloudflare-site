@@ -78,6 +78,44 @@ function formatLeadText(lead) {
   return lines.join('\n');
 }
 
+function resolveWorkerCanonicalHref(raw, fallbackPath) {
+  const fallback = fallbackPath.startsWith('/') ? fallbackPath : '/' + fallbackPath;
+  const trimmed = typeof raw === 'string' ? raw.trim() : '';
+  if (!trimmed) return fallback;
+  if (/[\u0000-\u001f\u007f<>"'`]/.test(trimmed)) return fallback;
+  const lower = trimmed.toLowerCase();
+  if (lower.startsWith('https://') || lower.startsWith('http://')) {
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.toString();
+    } catch (_) {
+      return fallback;
+    }
+    return fallback;
+  }
+  if (trimmed.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return fallback;
+  const withSlash = trimmed.startsWith('/') ? trimmed : '/' + trimmed;
+  if (withSlash.indexOf('..') !== -1) return fallback;
+  return withSlash;
+}
+
+function escapeAttrHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function injectDynamicCanonical(html, finalHref) {
+  const tag = '<link rel="canonical" id="seo-canonical" href="' + escapeAttrHtml(finalHref) + '">';
+  const re = /<link\s+[^>]*id=["']seo-canonical["'][^>]*>/i;
+  if (re.test(html)) {
+    return html.replace(re, tag);
+  }
+  return html.replace(/<\/head>/i, tag + '\n</head>');
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -186,6 +224,69 @@ export default {
       }
     }
 
-    return env.ASSETS.fetch(request);
+    const assetRes = await env.ASSETS.fetch(request);
+    if (request.method !== 'GET' || assetRes.status !== 200) {
+      return assetRes;
+    }
+    const ct = (assetRes.headers.get('content-type') || '').toLowerCase();
+    if (!ct.includes('text/html')) {
+      return assetRes;
+    }
+
+    try {
+      const cleanPath = url.pathname.replace(/\/+$/, '') || '/';
+      let overrideCanonical = '';
+      let fallbackCanonical = cleanPath === '/' || cleanPath === '/index.html'
+        ? '/'
+        : cleanPath.replace(/\.html$/i, '');
+
+      try {
+        const dataReq = new Request(new URL('/data/content.json', url.origin).toString());
+        const dataRes = await env.ASSETS.fetch(dataReq);
+        if (dataRes && dataRes.ok) {
+          const liveContent = await dataRes.json();
+          if (liveContent && typeof liveContent === 'object') {
+            if (cleanPath === '/' || cleanPath === '/index.html') {
+              overrideCanonical = typeof liveContent.seoCanonical === 'string' ? liveContent.seoCanonical : '';
+              fallbackCanonical = '/';
+            } else if (cleanPath.startsWith('/services/')) {
+              const svcSlug = cleanPath.slice('/services/'.length).replace(/\.html$/i, '');
+              fallbackCanonical = '/services/' + svcSlug;
+              if (Array.isArray(liveContent.servicePages)) {
+                const foundSvc = liveContent.servicePages.find((sp) => sp && sp.slug === svcSlug);
+                if (foundSvc && typeof foundSvc.seoCanonical === 'string') {
+                  overrideCanonical = foundSvc.seoCanonical;
+                }
+              }
+            } else {
+              const pageSlug = cleanPath.slice(1).replace(/\.html$/i, '');
+              fallbackCanonical = '/' + pageSlug;
+              if (Array.isArray(liveContent.customPages)) {
+                const foundPage = liveContent.customPages.find((pg) => pg && pg.slug === pageSlug);
+                if (foundPage && typeof foundPage.seoCanonical === 'string') {
+                  overrideCanonical = foundPage.seoCanonical;
+                }
+              }
+            }
+          }
+        }
+      } catch (_) {}
+
+      const resolved = resolveWorkerCanonicalHref(overrideCanonical, fallbackCanonical);
+      const finalHref = resolved.startsWith('/') ? (url.origin + resolved) : resolved;
+      const htmlText = await assetRes.text();
+      const updatedHtml = injectDynamicCanonical(htmlText, finalHref);
+      const nextHeaders = new Headers(assetRes.headers);
+      nextHeaders.delete('content-length');
+      nextHeaders.delete('content-encoding');
+      nextHeaders.delete('etag');
+      return new Response(updatedHtml, {
+        status: assetRes.status,
+        statusText: assetRes.statusText,
+        headers: nextHeaders,
+      });
+    } catch (_) {
+      return assetRes;
+    }
   },
 };
