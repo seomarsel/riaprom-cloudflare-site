@@ -81,8 +81,9 @@
     if (low.startsWith('https://') || low.startsWith('http://')) {
       return t;
     }
-    if (/^uploads\/[a-z0-9][a-z0-9._/-]*$/i.test(t) && !t.includes('..')) {
-      return (ROOT_PREFIX || '') + t;
+    const strippedUploads = t.replace(/^(?:\.\.\/|\.\/)+(?=uploads\/)/i, '');
+    if (/^uploads\/[a-z0-9][a-z0-9._/-]*$/i.test(strippedUploads) && !strippedUploads.includes('..')) {
+      return (ROOT_PREFIX || '') + strippedUploads;
     }
     if (/^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(t)) {
       return t;
@@ -1467,6 +1468,56 @@
     const pv = () => +getComputedStyle(galView).getPropertyValue('--pv') || 1;
     const maxIdx = () => Math.max(0, PHOTOS.length - pv());
 
+    let renderedGalSignature = '';
+    const galListSignature = (items) =>
+      JSON.stringify(
+        (Array.isArray(items) ? items : []).map((item) => ({
+          src: safeImgSrc(item && item.src) || '',
+          icon: (item && item.icon) || 'car',
+          title: (item && item.title) || '',
+          text: (item && item.text) || '',
+        })),
+      );
+
+    const bindGalleryImgError = (img, p, i) => {
+      img.addEventListener('error', () => {
+        const fallbackArt = galArt(p.icon, i);
+        if (img.src !== fallbackArt) {
+          p.img = fallbackArt;
+          img.src = fallbackArt;
+        }
+      });
+    };
+
+    const hydrateSsrGallery = () => {
+      const slides = [...galTrack.children];
+      if (!slides.length) return false;
+      PHOTOS = slides.map((btn, i) => {
+        const img = btn.querySelector('img');
+        const cap = btn.querySelector('.gal-cap');
+        const small = cap ? cap.querySelector('small') : null;
+        const titleNode = cap && cap.firstChild && cap.firstChild.nodeType === 3 ? cap.firstChild.textContent : '';
+        const title = titleNode || (img ? img.getAttribute('alt') : '') || '';
+        const text = small ? small.textContent || '' : '';
+        const icon = btn.dataset.icon || 'car';
+        const rawSrc = img ? img.getAttribute('src') || '' : '';
+        const isFallbackSvg = rawSrc.startsWith('data:image/svg+xml');
+        const cleanSrc = isFallbackSvg ? '' : safeImgSrc(rawSrc);
+        const resolvedImg = cleanSrc || rawSrc || galArt(icon, i);
+        const entry = { src: cleanSrc, img: resolvedImg, icon, title, text };
+        btn.dataset.i = String(i);
+        if (img) {
+          if (cleanSrc && img.getAttribute('src') !== cleanSrc) {
+            img.src = cleanSrc;
+          }
+          bindGalleryImgError(img, entry, i);
+        }
+        return entry;
+      });
+      renderedGalSignature = galListSignature(PHOTOS);
+      return true;
+    };
+
     const populateGallerySlides = () => {
       galTrack.replaceChildren();
       PHOTOS.forEach((p, i) => {
@@ -1475,6 +1526,7 @@
         btn.className = 'gal-slide';
         btn.type = 'button';
         btn.dataset.i = String(i);
+        btn.dataset.icon = p.icon || 'car';
         btn.setAttribute('aria-label', 'Увеличить фото: ' + (p.title || 'Фото'));
 
         const img = document.createElement('img');
@@ -1485,13 +1537,7 @@
         img.loading = 'lazy';
         img.decoding = 'async';
         img.draggable = false;
-        img.addEventListener('error', () => {
-          const fallbackArt = galArt(p.icon, i);
-          if (img.src !== fallbackArt) {
-            p.img = fallbackArt;
-            img.src = fallbackArt;
-          }
-        });
+        bindGalleryImgError(img, p, i);
 
         const zoom = document.createElement('span');
         zoom.className = 'gal-zoom';
@@ -1546,6 +1592,11 @@
     const resume = () => { hold = Math.max(0, hold - 1); if (!hold) restart(); };
 
     rebuildGalleryFn = () => {
+      const nextSig = galListSignature(PHOTOS);
+      if (galTrack.children.length > 0 && nextSig === renderedGalSignature) {
+        return;
+      }
+      renderedGalSignature = nextSig;
       idx = 0;
       populateGallerySlides();
       buildDots();
@@ -1657,7 +1708,13 @@
 
     let lastPv = pv();
     addEventListener('resize', () => { const n = pv(); if (n !== lastPv) { lastPv = n; buildDots(); go(Math.min(idx, maxIdx())); restart(); } });
-    rebuildGalleryFn();
+    if (hydrateSsrGallery()) {
+      buildDots();
+      render();
+      restart();
+    } else {
+      rebuildGalleryFn();
+    }
   }
 
   /* ---------- отзывы ---------- */
@@ -1699,11 +1756,78 @@
       });
     };
 
+    let renderedRevSignature = '';
+    const revListSignature = (items) =>
+      JSON.stringify(
+        (Array.isArray(items) ? items : []).map((item) => ({
+          name: (item && item.name) || '',
+          car: (item && item.car) || '',
+          from: (item && item.from) || '',
+          src: safeImgSrc(item && item.src) || '',
+          icon: (item && item.icon) || 'car',
+          text: (item && item.text) || '',
+        })),
+      );
+
+    const bindReviewImgError = (img, r, i) => {
+      img.addEventListener('error', () => {
+        const fallbackArt = rvArt(r.icon, i);
+        if (img.src !== fallbackArt) {
+          img.src = fallbackArt;
+        }
+      });
+    };
+
+    const bindReviewToggle = (art, tog) => {
+      if (!tog) return;
+      tog.addEventListener('click', () => {
+        const o = art.classList.toggle('open');
+        tog.textContent = o ? 'Свернуть' : 'Читать полностью';
+        tog.setAttribute('aria-expanded', String(o));
+      });
+    };
+
+    const hydrateSsrReviews = () => {
+      const cards = [...rvTrack.children];
+      if (!cards.length) return false;
+      REVIEWS = cards.map((art, i) => {
+        const img = art.querySelector('.rv-ph img');
+        const srcSpan = art.querySelector('.rv-src');
+        const nameEl = art.querySelector('.rv-name');
+        const carEl = art.querySelector('.rv-car');
+        const textEl = art.querySelector('.rv-t');
+        const tog = art.querySelector('.rv-tog');
+        const icon = art.dataset.icon || 'car';
+        const rawSrc = img ? img.getAttribute('src') || '' : '';
+        const isFallbackSvg = rawSrc.startsWith('data:image/svg+xml');
+        const cleanSrc = isFallbackSvg ? '' : safeImgSrc(rawSrc);
+        const entry = {
+          name: nameEl ? nameEl.textContent || '' : '',
+          car: carEl ? carEl.textContent || '' : '',
+          from: srcSpan ? srcSpan.textContent || '' : '',
+          src: cleanSrc,
+          icon,
+          text: textEl ? textEl.textContent || '' : '',
+        };
+        if (img) {
+          if (cleanSrc && img.getAttribute('src') !== cleanSrc) {
+            img.src = cleanSrc;
+          }
+          bindReviewImgError(img, entry, i);
+        }
+        bindReviewToggle(art, tog);
+        return entry;
+      });
+      renderedRevSignature = revListSignature(REVIEWS);
+      return true;
+    };
+
     const populateReviews = () => {
       rvTrack.replaceChildren();
       REVIEWS.forEach((r, i) => {
         const art = document.createElement('article');
         art.className = 'rv-card';
+        art.dataset.icon = r.icon || 'car';
 
         const ph = document.createElement('div');
         ph.className = 'rv-ph';
@@ -1715,12 +1839,7 @@
         img.loading = 'lazy';
         img.decoding = 'async';
         img.draggable = false;
-        img.addEventListener('error', () => {
-          const fallbackArt = rvArt(r.icon, i);
-          if (img.src !== fallbackArt) {
-            img.src = fallbackArt;
-          }
-        });
+        bindReviewImgError(img, r, i);
         const srcTag = document.createElement('span');
         srcTag.className = 'rv-src';
         srcTag.textContent = r.from || '';
@@ -1756,11 +1875,7 @@
         tog.setAttribute('aria-controls', 'rvt' + i);
         tog.hidden = true;
         tog.textContent = 'Читать полностью';
-        tog.addEventListener('click', () => {
-          const o = art.classList.toggle('open');
-          tog.textContent = o ? 'Свернуть' : 'Читать полностью';
-          tog.setAttribute('aria-expanded', String(o));
-        });
+        bindReviewToggle(art, tog);
 
         body.append(top, carP, textP, tog);
         art.append(ph, body);
@@ -1789,6 +1904,12 @@
     const sync = () => { const want = hov || foc || !vis; if (want && !pausedBy) { pausedBy = true; pause(); } else if (!want && pausedBy) { pausedBy = false; resume(); } };
 
     rebuildReviewsFn = () => {
+      const nextSig = revListSignature(REVIEWS);
+      if (rvTrack.children.length > 0 && nextSig === renderedRevSignature) {
+        measure();
+        return;
+      }
+      renderedRevSignature = nextSig;
       idx = 0;
       populateReviews();
       buildDots();
@@ -1835,7 +1956,14 @@
       if (n !== lastPv) { lastPv = n; buildDots(); go(Math.min(idx, maxIdx())); restart(); }
       measure();
     });
-    rebuildReviewsFn();
+    if (hydrateSsrReviews()) {
+      buildDots();
+      render();
+      restart();
+      measure();
+    } else {
+      rebuildReviewsFn();
+    }
     addEventListener('load', measure);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   }
