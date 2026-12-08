@@ -81,6 +81,9 @@
     if (low.startsWith('https://') || low.startsWith('http://')) {
       return t;
     }
+    if (/^uploads\/[a-z0-9][a-z0-9._/-]*$/i.test(t) && !t.includes('..')) {
+      return (ROOT_PREFIX || '') + t;
+    }
     if (/^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(t)) {
       return t;
     }

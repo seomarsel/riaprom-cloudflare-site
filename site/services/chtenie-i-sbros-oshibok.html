@@ -375,6 +375,55 @@
       </div>
     </div>
   </section>
+
+  <section class="gallery" id="gallery" aria-labelledby="galTitle">
+    <div class="wrap">
+      <div class="gal-head">
+        <div>
+          <span class="eyebrow" id="galEyebrow">Фотогалерея</span>
+          <h2 id="galTitle">Как выглядит сервис</h2>
+        </div>
+        <div class="gal-ctrl">
+          <button class="gal-btn" id="galPrev" type="button" aria-label="Предыдущее фото"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"></path></svg></button>
+          <button class="gal-btn" id="galPlay" type="button" aria-label="Пауза автопрокрутки"><svg class="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"></path></svg><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"></path></svg></button>
+          <button class="gal-btn" id="galNext" type="button" aria-label="Следующее фото"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></button>
+        </div>
+      </div>
+      <div class="gal-view" id="galView" role="region" aria-roledescription="карусель" aria-label="Фотографии автосервиса">
+        <div class="gal-track" id="galTrack"></div>
+      </div>
+      <div class="gal-foot">
+        <div class="gal-dots" id="galDots"></div>
+        <div class="gal-bar" aria-hidden="true"><i id="galBar"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reviews" id="reviews" aria-labelledby="rvTitle">
+    <div class="wrap">
+      <div class="rv-head">
+        <div>
+          <span class="eyebrow" id="rvEyebrow">Отзывы</span>
+          <h2 id="rvTitle">Что говорят наши клиенты</h2>
+          <div class="rv-score">
+            <span><svg viewBox="0 0 24 24"><path d="M12 1.5l3.2 7 7.6.8-5.7 5.1 1.6 7.5L12 18l-6.7 3.9 1.6-7.5L1.2 9.3l7.6-.8z"></path></svg><b>4,8</b> из 5 на Яндекс</span>
+            <span><i></i><b>5</b> из 5 на 2ГИС</span>
+          </div>
+        </div>
+        <div class="rv-tools">
+          <a class="rv-more" id="rvMore" href="../otzyvy.html" data-page-slug="otzyvy">Больше отзывов <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></a>
+          <div class="gal-ctrl">
+            <button class="gal-btn" id="rvPrev" type="button" aria-label="Предыдущий отзыв"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"></path></svg></button>
+            <button class="gal-btn" id="rvNext" type="button" aria-label="Следующий отзыв"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="rv-view" id="rvView" role="region" aria-roledescription="карусель" aria-label="Отзывы клиентов">
+        <div class="rv-track" id="rvTrack"></div>
+      </div>
+      <div class="rv-foot"><div class="rv-dots" id="rvDots"></div></div>
+    </div>
+  </section>
 </main>
 
 <section class="contacts" id="contacts" aria-labelledby="ctTitle">
@@ -475,6 +524,14 @@
     </div>
     <div class="note">Демо-превью: подключите свои RTSP/HLS-потоки вместо этих заглушек.</div>
   </div>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Просмотр фото" aria-hidden="true">
+  <span class="lb-n" id="lbN"></span>
+  <button class="lb-btn lb-x" id="lbX" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+  <button class="lb-btn lb-prev" id="lbPrev" type="button" aria-label="Предыдущее фото"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"></path></svg></button>
+  <button class="lb-btn lb-next" id="lbNext" type="button" aria-label="Следующее фото"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></button>
+  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
 </div>
 
 <script src="../app.js"></script>
