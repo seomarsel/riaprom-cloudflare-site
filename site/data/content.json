@@ -3883,8 +3883,8 @@
     {
       "id": "page-uslugi",
       "slug": "uslugi",
-      "navLabel": "Услуги и цены",
       "template": "catalog",
+      "navLabel": "Услуги и цены",
       "eyebrow": "Каталог услуг",
       "title": "Услуги и цены автосервиса «РиаПром»",
       "lead": "Полный прайс-лист на техническое обслуживание, диагностику и ремонт легковых автомобилей в Уфе — с честной сметой до начала работ.",
@@ -3951,8 +3951,8 @@
     {
       "id": "page-aktsii",
       "slug": "aktsii",
-      "navLabel": "Акции и скидки",
       "template": "promos",
+      "navLabel": "Акции и скидки",
       "eyebrow": "Спецпредложения",
       "title": "Акции и скидки автосервиса «РиаПром»",
       "lead": "Сезонные предложения и выгодные комплексы обслуживания для новых и постоянных клиентов в Уфе.",
@@ -4027,8 +4027,8 @@
     {
       "id": "page-raboty",
       "slug": "raboty",
-      "navLabel": "Выполненные работы",
       "template": "works",
+      "navLabel": "Выполненные работы",
       "eyebrow": "Портфолио",
       "title": "Выполненные работы и фотосервис",
       "lead": "Реальные кейсы по ремонту двигателей, подвески, тормозных систем и электрики в цехах «РиаПром».",
@@ -4103,8 +4103,8 @@
     {
       "id": "page-otzyvy",
       "slug": "otzyvy",
-      "navLabel": "Отзывы",
       "template": "reviews",
+      "navLabel": "Отзывы",
       "eyebrow": "Мнение клиентов",
       "title": "Отзывы автовладельцев об автоцентре «РиаПром»",
       "lead": "Высокие оценки на независимых площадках Яндекс Карты и 2ГИС — результат честной сметы и внимательного сервиса.",
@@ -4171,8 +4171,8 @@
     {
       "id": "page-preimuschestva",
       "slug": "preimuschestva",
-      "navLabel": "Преимущества",
       "template": "warranty",
+      "navLabel": "Преимущества",
       "eyebrow": "Стандарты качества",
       "title": "Преимущества автоцентра «РиаПром»",
       "lead": "Сочетаем 30-летний практический опыт работы с современным диагностическим и слесарным оборудованием.",
@@ -4247,8 +4247,8 @@
     {
       "id": "page-garantiya",
       "slug": "garantiya",
-      "navLabel": "Гарантия на работы",
       "template": "warranty",
+      "navLabel": "Гарантия на работы",
       "eyebrow": "Защита клиента",
       "title": "Гарантия на работы и запчасти",
       "lead": "Несём документальную ответственность за качество выполненных операций и установленных комплектующих.",
@@ -4315,8 +4315,8 @@
     {
       "id": "page-onas",
       "slug": "o-nas",
-      "navLabel": "О компании",
       "template": "about",
+      "navLabel": "О компании",
       "eyebrow": "О компании",
       "title": "Автосервис «РиаПром» в Уфе с 1996 года",
       "lead": "Ремонтируем автомобили так, как если бы делали для себя: честно, технологично и с уважением к вашему времени.",
@@ -4383,8 +4383,8 @@
     {
       "id": "page-kontakty",
       "slug": "kontakty",
-      "navLabel": "Контакты",
       "template": "contacts",
+      "navLabel": "Контакты",
       "eyebrow": "Контакты",
       "title": "Контакты и схема проезда автоцентра «РиаПром»",
       "lead": "Ждём вас ежедневно с 8:00 до 20:00 по адресу: г. Уфа, Заводская улица, 11. Удобный заезд и парковка у сервиса.",
@@ -4451,8 +4451,8 @@
     {
       "id": "page-politika",
       "slug": "politika",
-      "navLabel": "Политика конфиденциальности",
       "template": "article",
+      "navLabel": "Политика конфиденциальности",
       "eyebrow": "Документы",
       "title": "Политика конфиденциальности",
       "lead": "Порядок обработки и защиты персональных данных пользователей сайта автоцентра «РиаПром».",
@@ -4524,42 +4524,42 @@
       "id": "gal-1",
       "title": "Зона приёмки",
       "text": "Встречаем, осматриваем авто и согласуем работы",
-      "src": "",
+      "src": "https://raw.githubusercontent.com/seomarsel/riaprom-cloudflare-site/main/site/uploads/gal-2026-12-08-12-19-40-mxeig20v-schp.webp",
       "icon": "car"
     },
     {
       "id": "gal-2",
       "title": "Посты ремонта",
       "text": "Подъёмники и профессиональное оборудование",
-      "src": "",
+      "src": "https://raw.githubusercontent.com/seomarsel/riaprom-cloudflare-site/main/site/uploads/gal-2026-12-08-13-53-15-mxeiggm2-can0.webp",
       "icon": "lift"
     },
     {
       "id": "gal-3",
       "title": "Ремонт двигателей",
       "text": "Диагностика и капитальный ремонт двигателей",
-      "src": "",
+      "src": "https://raw.githubusercontent.com/seomarsel/riaprom-cloudflare-site/main/site/uploads/gal-2026-12-08-13-02-24-mxeihb74-fuh2.webp",
       "icon": "wrench"
     },
     {
       "id": "gal-4",
       "title": "Мастера за работой",
       "text": "Узкопрофильные специалисты с аттестацией",
-      "src": "",
+      "src": "https://raw.githubusercontent.com/seomarsel/riaprom-cloudflare-site/main/site/uploads/gal-2026-12-08-12-18-25-mxeihp41-52y2.webp",
       "icon": "car"
     },
     {
       "id": "gal-5",
       "title": "Сход-развал",
       "text": "Компьютерный стенд регулировки углов",
-      "src": "",
+      "src": "https://raw.githubusercontent.com/seomarsel/riaprom-cloudflare-site/main/site/uploads/gal-2026-12-08-13-53-15-mxeiie33-tqrf.webp",
       "icon": "tire"
     },
     {
       "id": "gal-6",
       "title": "Ремонт ходовой",
       "text": "Подвеска, рулевое управление, тормозная система",
-      "src": "",
+      "src": "https://raw.githubusercontent.com/seomarsel/riaprom-cloudflare-site/main/site/uploads/gal-2026-12-08-13-52-38-mxeii29e-uaz3.webp",
       "icon": "parts"
     }
   ],
@@ -4893,5 +4893,5 @@
     }
   ],
   "footerNote": "© 2026 Автоцентр РиаПром. Все права защищены.",
-  "updatedAt": "2026-12-04T23:10:00Z"
+  "updatedAt": "2026-12-08T09:44:07.775Z"
 }
