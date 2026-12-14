@@ -1,5 +1,6 @@
 (() => {
   const GH_SOURCE = {"owner":"seomarsel","repo":"riaprom-cloudflare-site","branch":"main"};
+  const FALLBACK_LEAD_ENDPOINT = "https://riaprom.pages.dev/api/lead";
   const ROOT_PREFIX = (document.body && document.body.dataset && document.body.dataset.rootPrefix) || '';
   const CURRENT_SVC_SLUG = (document.body && document.body.dataset && document.body.dataset.serviceSlug) || '';
   const CURRENT_SVC_ID = (document.body && document.body.dataset && document.body.dataset.serviceId) || '';
@@ -1244,6 +1245,22 @@
     msg.textContent = text;
   };
 
+  async function postLeadRequest(endpoint, payload, signal) {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal
+    });
+    let data = {};
+    try {
+      data = await response.json();
+    } catch (_) {
+      data = {};
+    }
+    return { response, data };
+  }
+
   async function sendLeadToTelegram(payload) {
     if (window.location && window.location.protocol === 'file:') {
       return {
@@ -1254,22 +1271,21 @@
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), 10000) : null;
     try {
-      const response = await fetch('/api/lead', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        signal: ctrl ? ctrl.signal : undefined
-      });
-      let data = {};
-      try {
-        data = await response.json();
-      } catch (_) {
-        data = {};
+      const signal = ctrl ? ctrl.signal : undefined;
+      let result = await postLeadRequest('/api/lead', payload, signal);
+      const status = result.response.status;
+      const currentOrigin = (window.location && window.location.origin) || '';
+      if (
+        (status === 404 || status === 405 || status === 501) &&
+        FALLBACK_LEAD_ENDPOINT &&
+        !FALLBACK_LEAD_ENDPOINT.startsWith(currentOrigin + '/')
+      ) {
+        result = await postLeadRequest(FALLBACK_LEAD_ENDPOINT, payload, signal);
       }
-      if (!response.ok || !data.ok) {
+      if (!result.response.ok || !result.data.ok) {
         return {
           ok: false,
-          error: data.error || 'Не удалось отправить заявку. Позвоните нам по телефону на сайте.'
+          error: result.data.error || 'Не удалось отправить заявку. Позвоните нам по телефону на сайте.'
         };
       }
       return { ok: true };

@@ -1,0 +1,11 @@
+DirectoryIndex index.html index.htm
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Serve extensionless Pretty URLs (/uslugi, /services/<slug>) with HTTP 200
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+?)/?$ $1.html [L]
+</IfModule>
