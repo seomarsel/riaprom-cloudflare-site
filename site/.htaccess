@@ -1,10 +1,33 @@
 DirectoryIndex index.html index.htm
 DirectorySlash Off
 
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|htm|json)$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
 <IfModule mod_rewrite.c>
 RewriteEngine On
 
-# 1. Redirect /index.html or /index.htm -> / (HTTP 301, preserving HTTPS behind proxy)
+# 0. Redirect www -> apex domain and force HTTPS on public hosts (preserving proxy SSL)
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteCond %{HTTP_HOST} !^localhost(?::\d+)?$ [NC]
+RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+RewriteCond %{HTTP_HOST} !^(?:localhost|127\.0\.0\.1)(?::\d+)?$ [NC]
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+# 1. Redirect /services or /services/ (directory without index) -> /uslugi/ (HTTP 301)
+RewriteCond %{HTTPS} =on [OR]
+RewriteCond %{HTTP:X-Forwarded-Proto} ^https$ [NC]
+RewriteRule ^services/?$ https://%{HTTP_HOST}/uslugi/ [R=301,L]
+
+RewriteRule ^services/?$ /uslugi/ [R=301,L]
+
+# 2. Redirect /index.html or /index.htm -> / (HTTP 301, preserving HTTPS behind proxy)
 RewriteCond %{HTTPS} =on [OR]
 RewriteCond %{HTTP:X-Forwarded-Proto} ^https$ [NC]
 RewriteCond %{THE_REQUEST} \s/+index\.html?(?:[\s?]|$) [NC]
@@ -13,7 +36,7 @@ RewriteRule ^ https://%{HTTP_HOST}/ [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+index\.html?(?:[\s?]|$) [NC]
 RewriteRule ^ / [R=301,L]
 
-# 2. Redirect /*/index.html -> /*/ (HTTP 301)
+# 3. Redirect /*/index.html -> /*/ (HTTP 301)
 RewriteCond %{HTTPS} =on [OR]
 RewriteCond %{HTTP:X-Forwarded-Proto} ^https$ [NC]
 RewriteCond %{THE_REQUEST} \s/+([^\s?]+?)/index\.html?(?:[\s?]|$) [NC]
@@ -22,7 +45,7 @@ RewriteRule ^ https://%{HTTP_HOST}/%1/ [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+([^\s?]+?)/index\.html?(?:[\s?]|$) [NC]
 RewriteRule ^ /%1/ [R=301,L]
 
-# 3. Redirect /*.html -> /*/ (HTTP 301)
+# 4. Redirect /*.html -> /*/ (HTTP 301)
 RewriteCond %{HTTPS} =on [OR]
 RewriteCond %{HTTP:X-Forwarded-Proto} ^https$ [NC]
 RewriteCond %{THE_REQUEST} \s/+([^\s?]+?)\.html?(?:[\s?]|$) [NC]
@@ -31,7 +54,7 @@ RewriteRule ^ https://%{HTTP_HOST}/%1/ [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+([^\s?]+?)\.html?(?:[\s?]|$) [NC]
 RewriteRule ^ /%1/ [R=301,L]
 
-# 4. Redirect URLs without trailing slash (excluding real files or asset extensions) -> / (HTTP 301)
+# 5. Redirect URLs without trailing slash (excluding real files or asset extensions) -> / (HTTP 301)
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_URI} !/$
 RewriteCond %{REQUEST_URI} !\.[a-zA-Z0-9]{1,10}$

@@ -234,6 +234,9 @@ export default {
     }
 
     if ((request.method === 'GET' || request.method === 'HEAD') && !url.pathname.startsWith('/api/')) {
+      if (/^\/services(?:\/index\.html?)?\/?$/i.test(url.pathname) || /^\/services\.html?$/i.test(url.pathname)) {
+        return Response.redirect(url.origin + '/uslugi/' + url.search, 301);
+      }
       if (/^\/index\.html?$/i.test(url.pathname)) {
         return Response.redirect(url.origin + '/' + url.search, 301);
       }
