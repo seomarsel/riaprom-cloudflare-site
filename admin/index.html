@@ -80,6 +80,7 @@
                 <div class="nav-sublist" id="home-sublist">
                   <button type="button" class="nav-subbtn" data-sec="home-banner">Баннер</button>
                   <button type="button" class="nav-subbtn" data-sec="home-prices">Цены на ремонт</button>
+                  <button type="button" class="nav-subbtn" data-sec="home-reels">Видео (Reels)</button>
                   <button type="button" class="nav-subbtn" data-sec="home-gallery">Фотогалерея</button>
                   <button type="button" class="nav-subbtn" data-sec="home-reviews">Отзывы</button>
                   <button type="button" class="nav-subbtn" data-sec="home-about">О нас</button>
@@ -221,6 +222,28 @@
                 <div id="price-cat-tabs" class="cat-tabs"></div>
                 <div id="price-cat-editor" class="item-card"></div>
               </div>
+            </div>
+
+            <!-- 3.2.5) Видео (Reels) -->
+            <div class="sec-pane" data-pane="home-reels" hidden>
+              <div class="pane-head pane-head-flex">
+                <div>
+                  <h2>Главная страница — Видео (Reels)</h2>
+                  <p class="muted">Вертикальный слайдер видеороликов 9:16 после блока «Цены на ремонт». Перетаскивайте за ⋮⋮ для порядка.</p>
+                </div>
+                <button type="button" id="add-reel-btn" class="btn-secondary btn-sm">+ Добавить видео</button>
+              </div>
+              <div class="form-grid two-col" style="margin-bottom:16px">
+                <label class="field">
+                  <span>Надзаголовок</span>
+                  <input type="text" id="ed-reelsEyebrow" />
+                </label>
+                <label class="field">
+                  <span>Заголовок раздела</span>
+                  <input type="text" id="ed-reelsHeading" />
+                </label>
+              </div>
+              <div id="reels-list" class="stack-list"></div>
             </div>
 
             <!-- 3.3) Фотогалерея -->

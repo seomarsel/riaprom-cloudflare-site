@@ -14,6 +14,17 @@
     slate: { primary: '#0F172A', hover: '#1E293B' }
   };
 
+  const DEFAULT_REELS = [
+    { id: 'reel-1', src: 'https://riaprom.ru/insta/1.mp4', poster: '', title: 'Рабочий день в боксе', subtitle: 'Видео из ремзоны · 01' },
+    { id: 'reel-2', src: 'https://riaprom.ru/insta/2.mp4', poster: '', title: 'Диагностика и обслуживание', subtitle: 'Видео из ремзоны · 02' },
+    { id: 'reel-3', src: 'https://riaprom.ru/insta/3.mp4', poster: '', title: 'Проверка узлов и ходовой', subtitle: 'Видео из ремзоны · 03' },
+    { id: 'reel-4', src: 'https://riaprom.ru/insta/4.mp4', poster: '', title: 'Замена расходников и жидкостей', subtitle: 'Видео из ремзоны · 04' },
+    { id: 'reel-5', src: 'https://riaprom.ru/insta/5.mp4', poster: '', title: 'Подъёмники и оснащение постов', subtitle: 'Видео из ремзоны · 05' },
+    { id: 'reel-6', src: 'https://riaprom.ru/insta/6.mp4', poster: '', title: 'Ремонт и настройка систем', subtitle: 'Видео из ремзоны · 06' },
+    { id: 'reel-7', src: 'https://riaprom.ru/insta/7.mp4', poster: '', title: 'Контроль качества перед выдачей', subtitle: 'Видео из ремзоны · 07' },
+    { id: 'reel-8', src: 'https://riaprom.ru/insta/8.mp4', poster: '', title: 'Команда автоцентра РиаПром', subtitle: 'Видео из ремзоны · 08' }
+  ];
+
   const DEFAULT_PHOTOS = [
     { src: '', icon: 'car',    title: 'Зона приёмки',        text: 'Встречаем, осматриваем авто и согласуем работы' },
     { src: '', icon: 'lift',   title: 'Посты ремонта',       text: 'Подъёмники и профессиональное оборудование' },
@@ -38,6 +49,7 @@
       text: 'Обращалась с ремонтом двигателя. Мастер сразу назвал причину неисправности и точную стоимость, гарантию на работы дали письменно. Машина работает как новая, обязательно вернусь.' }
   ];
 
+  let REELS = DEFAULT_REELS.slice();
   let PHOTOS = DEFAULT_PHOTOS.slice();
   let REVIEWS = DEFAULT_REVIEWS.slice();
 
@@ -128,6 +140,25 @@
       return t;
     }
     return '';
+  }
+
+  function safeVideoSrc(raw) {
+    const t = String(raw || '').trim();
+    if (!t) return '';
+    if (/[\u0000-\u001f\u007f<>"'`]/.test(t) || t.indexOf('..') !== -1) return '';
+    if (t.startsWith('/') && !t.startsWith('//')) return t;
+    const low = t.toLowerCase();
+    if (low.startsWith('https://') || low.startsWith('http://')) return t;
+    const stripped = t.replace(/^(?:\.\.\/|\.\/)+(?=(?:insta|uploads)\/)/i, '');
+    if (/^(?:insta|uploads)\/[a-z0-9][a-z0-9._/-]*(?:#t=[0-9.,]+)?$/i.test(stripped)) {
+      return (ROOT_PREFIX || '') + stripped;
+    }
+    return '';
+  }
+
+  function withVideoThumb(src, hasPoster) {
+    if (!src || hasPoster || src.indexOf('#') !== -1) return src;
+    return src + '#t=0.1';
   }
 
   function cleanTel(phone) {
@@ -716,6 +747,7 @@
     }
   }
 
+  let rebuildReelsFn = null;
   let rebuildGalleryFn = null;
   let rebuildReviewsFn = null;
 
@@ -745,6 +777,8 @@
     setText('toReviews', data.heroReviewsBtnText);
     setText('prices-heading', data.pricesHeading);
     setText('prices-note-text', data.pricesNote);
+    setText('reelsEyebrow', data.reelsEyebrow);
+    setText('reelsTitle', data.reelsHeading);
     setText('galEyebrow', data.galleryEyebrow);
     setText('galTitle', data.galleryHeading);
     setText('rvEyebrow', data.reviewsEyebrow);
@@ -868,6 +902,17 @@
 
     if (isCustomPage) {
       hydrateCustomPage(data);
+    }
+
+    if (Array.isArray(data.videoReels)) {
+      REELS = data.videoReels.map((item, idx) => ({
+        id: (item && item.id) || ('reel-' + (idx + 1)),
+        src: safeVideoSrc(item && item.src),
+        poster: safeImgSrc(item && item.poster),
+        title: (item && item.title) || '',
+        subtitle: (item && item.subtitle) || ''
+      }));
+      if (rebuildReelsFn) rebuildReelsFn();
     }
 
     if (Array.isArray(data.galleryItems) && data.galleryItems.length) {
@@ -2032,6 +2077,380 @@
     }
     addEventListener('load', measure);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  }
+
+  /* ---------- видео-рилы (вертикальный слайдер) ---------- */
+  const reelsRoot = $('#reels'), reelsView = $('#reelsView'), reelsTrack = $('#reelsTrack'), reelsDots = $('#reelsDots');
+  if (reelsRoot && reelsView && reelsTrack && reelsDots) {
+    let rIdx = 0;
+    const rPv = () => +getComputedStyle(reelsView).getPropertyValue('--pv') || 1;
+    const rMaxIdx = () => Math.max(0, REELS.length - rPv());
+
+    let renderedReelsSignature = '';
+    const reelsListSignature = (items) =>
+      JSON.stringify(
+        (Array.isArray(items) ? items : []).map((item) => ({
+          src: safeVideoSrc(item && item.src) || '',
+          poster: safeImgSrc(item && item.poster) || '',
+          title: (item && item.title) || '',
+          subtitle: (item && item.subtitle) || '',
+        })),
+      );
+
+    const pauseAllReels = (exceptCard) => {
+      [...reelsTrack.children].forEach((card) => {
+        if (card === exceptCard) return;
+        const vid = card.querySelector('video');
+        if (vid && !vid.paused) vid.pause();
+        card.classList.remove('playing');
+        const pBtn = card.querySelector('.reels-play');
+        if (pBtn) pBtn.setAttribute('aria-pressed', 'false');
+      });
+    };
+
+    const toggleCardPlay = (card) => {
+      const vid = card ? card.querySelector('video') : null;
+      if (!card || !vid) return;
+      const pBtn = card.querySelector('.reels-play');
+      if (vid.paused) {
+        pauseAllReels(card);
+        const playPromise = vid.play();
+        card.classList.add('playing');
+        if (pBtn) pBtn.setAttribute('aria-pressed', 'true');
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            card.classList.remove('playing');
+            if (pBtn) pBtn.setAttribute('aria-pressed', 'false');
+          });
+        }
+      } else {
+        vid.pause();
+        card.classList.remove('playing');
+        if (pBtn) pBtn.setAttribute('aria-pressed', 'false');
+      }
+    };
+
+    const toggleCardMute = (card) => {
+      const vid = card ? card.querySelector('video') : null;
+      const mBtn = card ? card.querySelector('.reels-mute') : null;
+      if (!card || !vid || !mBtn) return;
+      vid.muted = !vid.muted;
+      const unmuted = !vid.muted;
+      card.classList.toggle('unmuted', unmuted);
+      mBtn.setAttribute('aria-pressed', String(unmuted));
+      mBtn.setAttribute('aria-label', unmuted ? 'Выключить звук' : 'Включить звук');
+    };
+
+    const bindReelVideoEvents = (card, vid) => {
+      vid.addEventListener('play', () => {
+        pauseAllReels(card);
+        card.classList.add('playing');
+        const pBtn = card.querySelector('.reels-play');
+        if (pBtn) pBtn.setAttribute('aria-pressed', 'true');
+      });
+      vid.addEventListener('pause', () => {
+        card.classList.remove('playing');
+        const pBtn = card.querySelector('.reels-play');
+        if (pBtn) pBtn.setAttribute('aria-pressed', 'false');
+      });
+    };
+
+    const createIconSvg = (paths, filled) => {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      paths.forEach((d) => {
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('d', d);
+        svg.appendChild(p);
+      });
+      if (filled) svg.setAttribute('aria-hidden', 'true');
+      return svg;
+    };
+
+    const hydrateSsrReels = () => {
+      const cards = [...reelsTrack.children];
+      if (!cards.length) return false;
+      REELS = cards.map((card, i) => {
+        const vid = card.querySelector('video');
+        const capStrong = card.querySelector('.reels-cap strong');
+        const capSmall = card.querySelector('.reels-cap small');
+        const rawSrc = vid ? (vid.dataset.src || vid.getAttribute('src') || '') : '';
+        const cleanSrc = safeVideoSrc(rawSrc.replace(/#t=[^#]+$/, ''));
+        const cleanPoster = vid ? safeImgSrc(vid.getAttribute('poster') || '') : '';
+        card.dataset.i = String(i);
+        if (vid) {
+          vid.muted = true;
+          bindReelVideoEvents(card, vid);
+        }
+        return {
+          id: card.dataset.id || ('reel-' + (i + 1)),
+          src: cleanSrc,
+          poster: cleanPoster,
+          title: capStrong ? capStrong.textContent || '' : '',
+          subtitle: capSmall ? capSmall.textContent || '' : '',
+        };
+      });
+      renderedReelsSignature = reelsListSignature(REELS);
+      return true;
+    };
+
+    const populateReelsSlides = () => {
+      reelsTrack.replaceChildren();
+      REELS.forEach((r, i) => {
+        const card = document.createElement('article');
+        card.className = 'reels-card';
+        card.dataset.i = String(i);
+        if (r.id) card.dataset.id = r.id;
+
+        const cleanSrc = safeVideoSrc(r.src);
+        const cleanPoster = safeImgSrc(r.poster);
+        const vid = document.createElement('video');
+        vid.className = 'reels-vid';
+        if (cleanSrc) {
+          vid.src = withVideoThumb(cleanSrc, Boolean(cleanPoster));
+          vid.dataset.src = cleanSrc;
+        }
+        if (cleanPoster) vid.poster = cleanPoster;
+        vid.preload = 'metadata';
+        vid.playsInline = true;
+        vid.muted = true;
+        vid.loop = true;
+        vid.setAttribute('playsinline', '');
+        vid.setAttribute('muted', '');
+        if (r.title) vid.setAttribute('aria-label', r.title);
+        bindReelVideoEvents(card, vid);
+
+        const scrim = document.createElement('div');
+        scrim.className = 'reels-scrim';
+        scrim.setAttribute('aria-hidden', 'true');
+
+        const topBtns = document.createElement('div');
+        topBtns.className = 'reels-top-btns';
+
+        const muteBtn = document.createElement('button');
+        muteBtn.className = 'reels-ico-btn reels-mute';
+        muteBtn.type = 'button';
+        muteBtn.setAttribute('aria-pressed', 'false');
+        muteBtn.setAttribute('aria-label', 'Включить звук');
+        const svgMuted = createIconSvg(['M11 5L6 9H2v6h4l5 4V5z', 'M22 9l-6 6', 'M16 9l6 6']);
+        svgMuted.setAttribute('class', 'i-muted');
+        const svgSound = createIconSvg(['M11 5L6 9H2v6h4l5 4V5z', 'M15.5 8.5a5 5 0 0 1 0 7', 'M19 5a10 10 0 0 1 0 14']);
+        svgSound.setAttribute('class', 'i-sound');
+        muteBtn.append(svgMuted, svgSound);
+
+        const expBtn = document.createElement('button');
+        expBtn.className = 'reels-ico-btn reels-exp';
+        expBtn.type = 'button';
+        expBtn.setAttribute('aria-label', 'Открыть видео на весь экран');
+        expBtn.appendChild(createIconSvg(['M15 3h6v6', 'M9 21H3v-6', 'M21 3l-7 7', 'M3 21l7-7']));
+        topBtns.append(muteBtn, expBtn);
+
+        const playBtn = document.createElement('button');
+        playBtn.className = 'reels-play';
+        playBtn.type = 'button';
+        playBtn.setAttribute('aria-pressed', 'false');
+        playBtn.setAttribute('aria-label', 'Воспроизвести видео: ' + (r.title || ('Видео ' + (i + 1))));
+        const svgPlay = createIconSvg(['M8 5.5l11 6.5-11 6.5z']);
+        svgPlay.setAttribute('class', 'i-play');
+        const svgPause = createIconSvg(['M8 5v14', 'M16 5v14']);
+        svgPause.setAttribute('class', 'i-pause');
+        playBtn.append(svgPlay, svgPause);
+
+        const cap = document.createElement('div');
+        cap.className = 'reels-cap';
+        const st = document.createElement('strong');
+        st.textContent = r.title || '';
+        const sm = document.createElement('small');
+        sm.textContent = r.subtitle || '';
+        cap.append(st, sm);
+
+        card.append(vid, scrim, topBtns, playBtn, cap);
+        reelsTrack.appendChild(card);
+      });
+    };
+
+    const buildReelsDots = () => {
+      reelsDots.replaceChildren();
+      for (let i = 0; i <= rMaxIdx(); i++) {
+        const b = document.createElement('button');
+        b.className = 'reels-dot';
+        b.type = 'button';
+        b.setAttribute('aria-label', 'Перейти к видео ' + (i + 1));
+        b.addEventListener('click', () => { rGo(i); });
+        reelsDots.appendChild(b);
+      }
+    };
+
+    const renderReels = () => {
+      reelsTrack.style.setProperty('--i', String(rIdx));
+      [...reelsDots.children].forEach((d, i) => d.classList.toggle('on', i === rIdx));
+    };
+
+    const rGo = (i) => {
+      const m = rMaxIdx();
+      rIdx = i > m ? 0 : i < 0 ? m : i;
+      pauseAllReels();
+      renderReels();
+    };
+
+    rebuildReelsFn = () => {
+      const nextSig = reelsListSignature(REELS);
+      if (reelsTrack.children.length > 0 && nextSig === renderedReelsSignature) {
+        return;
+      }
+      renderedReelsSignature = nextSig;
+      rIdx = 0;
+      populateReelsSlides();
+      buildReelsDots();
+      renderReels();
+      reelsRoot.hidden = REELS.length === 0;
+    };
+
+    $('#reelsNext')?.addEventListener('click', () => rGo(rIdx + 1));
+    $('#reelsPrev')?.addEventListener('click', () => rGo(rIdx - 1));
+
+    let rSx = 0, rDx = 0, rDrag = false, rMoved = false;
+    reelsView.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.reels-top-btns')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      rDrag = true; rMoved = false; rSx = e.clientX; rDx = 0;
+    });
+    reelsView.addEventListener('pointermove', (e) => {
+      if (!rDrag) return;
+      rDx = e.clientX - rSx;
+      if (!rMoved && Math.abs(rDx) > 8) {
+        rMoved = true;
+        reelsTrack.classList.add('dragging');
+        try { reelsView.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      if (rMoved) reelsTrack.style.setProperty('--drag', rDx + 'px');
+    });
+    const endReelsDrag = () => {
+      if (!rDrag) return;
+      rDrag = false;
+      if (!rMoved) return;
+      reelsTrack.classList.remove('dragging');
+      reelsTrack.style.setProperty('--drag', '0px');
+      if (rDx < -50) rGo(rIdx + 1);
+      else if (rDx > 50) rGo(rIdx - 1);
+      else renderReels();
+      setTimeout(() => { rMoved = false; }, 0);
+    };
+    reelsView.addEventListener('pointerup', endReelsDrag);
+    reelsView.addEventListener('pointercancel', endReelsDrag);
+
+    const vLb = $('#vLb'), vLbVid = $('#vLbVid'), vLbCap = $('#vLbCap'), vLbN = $('#vLbN');
+    let vCur = 0, vOpener = null;
+    const showReelModal = (i) => {
+      const N = REELS.length || 1;
+      vCur = ((i % N) + N) % N;
+      const item = REELS[vCur];
+      if (!item) return;
+      if (vLbVid) {
+        const cleanSrc = safeVideoSrc(item.src).replace(/#t=[^#]+$/, '');
+        const cleanPoster = safeImgSrc(item.poster);
+        vLbVid.pause();
+        if (cleanSrc) {
+          vLbVid.src = cleanSrc;
+        } else {
+          vLbVid.removeAttribute('src');
+        }
+        if (cleanPoster) vLbVid.poster = cleanPoster;
+        else vLbVid.removeAttribute('poster');
+        vLbVid.muted = false;
+        vLbVid.load();
+        if (cleanSrc) vLbVid.play().catch(() => {});
+      }
+      if (vLbCap) {
+        const small = document.createElement('small');
+        small.textContent = item.subtitle || '';
+        vLbCap.replaceChildren(document.createTextNode(item.title || ''), small);
+      }
+      if (vLbN) vLbN.textContent = (vCur + 1) + ' / ' + N;
+    };
+    const openReelModal = (i) => {
+      if (!vLb || !REELS.length) return;
+      pauseAllReels();
+      vOpener = document.activeElement;
+      showReelModal(i);
+      vLb.classList.add('show');
+      vLb.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => { const x = $('#vLbX'); if (x) x.focus(); }, 30);
+    };
+    const closeReelModal = () => {
+      if (!vLb || !vLb.classList.contains('show')) return;
+      vLb.classList.remove('show');
+      vLb.setAttribute('aria-hidden', 'true');
+      if (vLbVid) {
+        vLbVid.pause();
+        vLbVid.removeAttribute('src');
+        vLbVid.load();
+      }
+      document.body.style.overflow = '';
+      if (vOpener && typeof vOpener.focus === 'function') vOpener.focus();
+    };
+
+    reelsTrack.addEventListener('click', (e) => {
+      if (rMoved) return;
+      const muteBtn = e.target.closest('.reels-mute');
+      if (muteBtn) {
+        e.stopPropagation();
+        toggleCardMute(muteBtn.closest('.reels-card'));
+        return;
+      }
+      const expBtn = e.target.closest('.reels-exp');
+      if (expBtn) {
+        e.stopPropagation();
+        const card = expBtn.closest('.reels-card');
+        if (card) openReelModal(+card.dataset.i || 0);
+        return;
+      }
+      const card = e.target.closest('.reels-card');
+      if (card) {
+        toggleCardPlay(card);
+      }
+    });
+
+    $('#vLbX')?.addEventListener('click', closeReelModal);
+    $('#vLbPrev')?.addEventListener('click', () => showReelModal(vCur - 1));
+    $('#vLbNext')?.addEventListener('click', () => showReelModal(vCur + 1));
+    vLb?.addEventListener('mousedown', (e) => { if (e.target === vLb) closeReelModal(); });
+    addEventListener('keydown', (e) => {
+      if (!vLb || !vLb.classList.contains('show')) return;
+      if (e.key === 'Escape') closeReelModal();
+      else if (e.key === 'ArrowLeft') showReelModal(vCur - 1);
+      else if (e.key === 'ArrowRight') showReelModal(vCur + 1);
+      else if (e.key === 'Tab') {
+        const f = [...vLb.querySelectorAll('button')], a = document.activeElement;
+        if (e.shiftKey && a === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((es) => {
+        if (!es[0].isIntersecting) pauseAllReels();
+      }, { threshold: .1 }).observe(reelsRoot);
+    }
+
+    let lastRPv = rPv();
+    addEventListener('resize', () => {
+      const n = rPv();
+      if (n !== lastRPv) {
+        lastRPv = n;
+        buildReelsDots();
+        rGo(Math.min(rIdx, rMaxIdx()));
+      }
+    });
+
+    if (hydrateSsrReels()) {
+      buildReelsDots();
+      renderReels();
+      reelsRoot.hidden = REELS.length === 0;
+    } else {
+      rebuildReelsFn();
+    }
   }
 
   void initContentHydration();

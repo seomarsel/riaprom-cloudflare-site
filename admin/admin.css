@@ -353,6 +353,10 @@ h3 {
   grid-template-columns: 32px minmax(0, 1fr) 150px auto;
 }
 
+.row-reels-drag {
+  grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
 .row-review {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 110px auto;
 }
@@ -665,13 +669,15 @@ h3 {
   .row-price-drag,
   .row-gallery,
   .row-gallery-drag,
+  .row-reels-drag,
   .row-review,
   .row-review-drag,
   .row-footer-link,
   .row-fact {
     grid-template-columns: 1fr;
   }
-  .gal-media-row {
+  .gal-media-row,
+  .reel-media-row {
     grid-template-columns: 1fr;
   }
   .drag-handle {
@@ -687,6 +693,32 @@ h3 {
   grid-template-columns: 120px minmax(0, 1fr);
   gap: 12px;
   align-items: start;
+}
+
+.reel-media-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.reel-thumb-box {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #0f172a;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reel-thumb-vid {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .gal-thumb-box {
