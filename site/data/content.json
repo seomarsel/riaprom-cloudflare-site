@@ -52,12 +52,12 @@
     {
       "id": "nav-2",
       "label": "Услуги автосервиса",
-      "href": "uslugi.html",
+      "href": "uslugi/",
       "subItems": [
         {
           "id": "ns-all",
           "label": "Все услуги и цены",
-          "href": "uslugi.html",
+          "href": "uslugi/",
           "subItems": []
         },
         {
@@ -68,67 +68,67 @@
             {
               "id": "ns-svc-c0-1",
               "label": "Замена масла в двигателе автомобиля",
-              "href": "services/zamena-masla-v-dvigatele-avtomobilya.html"
+              "href": "services/zamena-masla-v-dvigatele-avtomobilya/"
             },
             {
               "id": "ns-svc-c0-2",
               "label": "Замена щеток стеклоочистителя",
-              "href": "services/zamena-schetok-stekloochistitelya.html"
+              "href": "services/zamena-schetok-stekloochistitelya/"
             },
             {
               "id": "ns-svc-c0-3",
               "label": "Замена воздушного фильтра",
-              "href": "services/zamena-vozdushnogo-filtra.html"
+              "href": "services/zamena-vozdushnogo-filtra/"
             },
             {
               "id": "ns-svc-c0-4",
               "label": "Замена салонного фильтра",
-              "href": "services/zamena-salonnogo-filtra.html"
+              "href": "services/zamena-salonnogo-filtra/"
             },
             {
               "id": "ns-svc-c0-5",
               "label": "Замена цепи ГРМ",
-              "href": "services/zamena-tsepi-grm.html"
+              "href": "services/zamena-tsepi-grm/"
             },
             {
               "id": "ns-svc-c0-6",
               "label": "Замена ремня ГРМ",
-              "href": "services/zamena-remnya-grm.html"
+              "href": "services/zamena-remnya-grm/"
             },
             {
               "id": "ns-svc-c0-7",
               "label": "Замена приводного ремня",
-              "href": "services/zamena-privodnogo-remnya.html"
+              "href": "services/zamena-privodnogo-remnya/"
             },
             {
               "id": "ns-svc-c0-8",
               "label": "Замена свечей зажигания",
-              "href": "services/zamena-svechey-zazhiganiya.html"
+              "href": "services/zamena-svechey-zazhiganiya/"
             },
             {
               "id": "ns-svc-c0-9",
               "label": "Замена антифриза",
-              "href": "services/zamena-antifriza.html"
+              "href": "services/zamena-antifriza/"
             },
             {
               "id": "ns-svc-c0-10",
               "label": "Замена топливного фильтра",
-              "href": "services/zamena-toplivnogo-filtra.html"
+              "href": "services/zamena-toplivnogo-filtra/"
             },
             {
               "id": "ns-svc-c0-11",
               "label": "Замена тормозной жидкости",
-              "href": "services/zamena-tormoznoy-zhidkosti.html"
+              "href": "services/zamena-tormoznoy-zhidkosti/"
             },
             {
               "id": "ns-svc-c0-12",
               "label": "Сброс сервисного интервала",
-              "href": "services/sbros-servisnogo-intervala.html"
+              "href": "services/sbros-servisnogo-intervala/"
             },
             {
               "id": "ns-svc-c0-13",
               "label": "Чтение и сброс ошибок",
-              "href": "services/chtenie-i-sbros-oshibok.html"
+              "href": "services/chtenie-i-sbros-oshibok/"
             }
           ]
         },
@@ -140,22 +140,22 @@
             {
               "id": "ns-svc-c1-1",
               "label": "Замена моторного масла ДВС",
-              "href": "services/zamena-motornogo-masla-dvs.html"
+              "href": "services/zamena-motornogo-masla-dvs/"
             },
             {
               "id": "ns-svc-c1-2",
               "label": "Замена масла в АКПП (коробке автомат)",
-              "href": "services/zamena-masla-v-akpp-korobke-avtomat.html"
+              "href": "services/zamena-masla-v-akpp-korobke-avtomat/"
             },
             {
               "id": "ns-svc-c1-3",
               "label": "Замена масла в вариаторе",
-              "href": "services/zamena-masla-v-variatore.html"
+              "href": "services/zamena-masla-v-variatore/"
             },
             {
               "id": "ns-svc-c1-4",
               "label": "Замена масла в редукторе",
-              "href": "services/zamena-masla-v-reduktore.html"
+              "href": "services/zamena-masla-v-reduktore/"
             }
           ]
         },
@@ -167,32 +167,32 @@
             {
               "id": "ns-svc-c2-1",
               "label": "Компьютерная диагностика автомобиля",
-              "href": "services/kompyuternaya-diagnostika-avtomobilya.html"
+              "href": "services/kompyuternaya-diagnostika-avtomobilya/"
             },
             {
               "id": "ns-svc-c2-2",
               "label": "Диагностика автомобиля перед покупкой",
-              "href": "services/diagnostika-avtomobilya-pered-pokupkoy.html"
+              "href": "services/diagnostika-avtomobilya-pered-pokupkoy/"
             },
             {
               "id": "ns-svc-c2-3",
               "label": "Диагностика ходовой части",
-              "href": "services/diagnostika-hodovoy-chasti.html"
+              "href": "services/diagnostika-hodovoy-chasti/"
             },
             {
               "id": "ns-svc-c2-4",
               "label": "Диагностика инжектора",
-              "href": "services/diagnostika-inzhektora.html"
+              "href": "services/diagnostika-inzhektora/"
             },
             {
               "id": "ns-svc-c2-5",
               "label": "Диагностика аккумулятора автомобиля",
-              "href": "services/diagnostika-akkumulyatora-avtomobilya.html"
+              "href": "services/diagnostika-akkumulyatora-avtomobilya/"
             },
             {
               "id": "ns-svc-c2-6",
               "label": "Диагностика топливной системы",
-              "href": "services/diagnostika-toplivnoy-sistemy.html"
+              "href": "services/diagnostika-toplivnoy-sistemy/"
             }
           ]
         },
@@ -204,72 +204,72 @@
             {
               "id": "ns-svc-c3-1",
               "label": "Диагностика подвески",
-              "href": "services/diagnostika-podveski.html"
+              "href": "services/diagnostika-podveski/"
             },
             {
               "id": "ns-svc-c3-2",
               "label": "Замена амортизаторов",
-              "href": "services/zamena-amortizatorov.html"
+              "href": "services/zamena-amortizatorov/"
             },
             {
               "id": "ns-svc-c3-3",
               "label": "Замена пружин ходовой части",
-              "href": "services/zamena-pruzhin-hodovoy-chasti.html"
+              "href": "services/zamena-pruzhin-hodovoy-chasti/"
             },
             {
               "id": "ns-svc-c3-4",
               "label": "Замена рычагов ходовой части",
-              "href": "services/zamena-rychagov-hodovoy-chasti.html"
+              "href": "services/zamena-rychagov-hodovoy-chasti/"
             },
             {
               "id": "ns-svc-c3-5",
               "label": "Перепрессовка сайлентблоков",
-              "href": "services/perepressovka-saylentblokov.html"
+              "href": "services/perepressovka-saylentblokov/"
             },
             {
               "id": "ns-svc-c3-6",
               "label": "Замена стабилизатора поперечной устойчивости",
-              "href": "services/zamena-stabilizatora-poperechnoy-ustoychivosti.html"
+              "href": "services/zamena-stabilizatora-poperechnoy-ustoychivosti/"
             },
             {
               "id": "ns-svc-c3-7",
               "label": "Замена подрамника автомобиля",
-              "href": "services/zamena-podramnika-avtomobilya.html"
+              "href": "services/zamena-podramnika-avtomobilya/"
             },
             {
               "id": "ns-svc-c3-8",
               "label": "Замена стоек амортизаторов",
-              "href": "services/zamena-stoek-amortizatorov.html"
+              "href": "services/zamena-stoek-amortizatorov/"
             },
             {
               "id": "ns-svc-c3-9",
               "label": "Замена ступицы колеса",
-              "href": "services/zamena-stupitsy-kolesa.html"
+              "href": "services/zamena-stupitsy-kolesa/"
             },
             {
               "id": "ns-svc-c3-10",
               "label": "Замена ступичных подшипников",
-              "href": "services/zamena-stupichnyh-podshipnikov.html"
+              "href": "services/zamena-stupichnyh-podshipnikov/"
             },
             {
               "id": "ns-svc-c3-11",
               "label": "Замена поворотного кулака",
-              "href": "services/zamena-povorotnogo-kulaka.html"
+              "href": "services/zamena-povorotnogo-kulaka/"
             },
             {
               "id": "ns-svc-c3-12",
               "label": "Замена стоек стабилизатора",
-              "href": "services/zamena-stoek-stabilizatora.html"
+              "href": "services/zamena-stoek-stabilizatora/"
             },
             {
               "id": "ns-svc-c3-13",
               "label": "Замена втулок стабилизатора",
-              "href": "services/zamena-vtulok-stabilizatora.html"
+              "href": "services/zamena-vtulok-stabilizatora/"
             },
             {
               "id": "ns-svc-c3-14",
               "label": "Замена балок автомобиля",
-              "href": "services/zamena-balok-avtomobilya.html"
+              "href": "services/zamena-balok-avtomobilya/"
             }
           ]
         },
@@ -281,52 +281,52 @@
             {
               "id": "ns-svc-c4-1",
               "label": "Диагностика тормозной системы",
-              "href": "services/diagnostika-tormoznoy-sistemy.html"
+              "href": "services/diagnostika-tormoznoy-sistemy/"
             },
             {
               "id": "ns-svc-c4-2",
               "label": "Замена вакуумного усилителя",
-              "href": "services/zamena-vakuumnogo-usilitelya.html"
+              "href": "services/zamena-vakuumnogo-usilitelya/"
             },
             {
               "id": "ns-svc-c4-3",
               "label": "Замена тормозных цилиндров",
-              "href": "services/zamena-tormoznyh-tsilindrov.html"
+              "href": "services/zamena-tormoznyh-tsilindrov/"
             },
             {
               "id": "ns-svc-c4-4",
               "label": "Замена тормозных дисков",
-              "href": "services/zamena-tormoznyh-diskov.html"
+              "href": "services/zamena-tormoznyh-diskov/"
             },
             {
               "id": "ns-svc-c4-5",
               "label": "Замена тормозных колодок",
-              "href": "services/zamena-tormoznyh-kolodok.html"
+              "href": "services/zamena-tormoznyh-kolodok/"
             },
             {
               "id": "ns-svc-c4-6",
               "label": "Замена тормозных шлангов и трубок",
-              "href": "services/zamena-tormoznyh-shlangov-i-trubok.html"
+              "href": "services/zamena-tormoznyh-shlangov-i-trubok/"
             },
             {
               "id": "ns-svc-c4-7",
               "label": "Прокачка тормозной системы",
-              "href": "services/prokachka-tormoznoy-sistemy.html"
+              "href": "services/prokachka-tormoznoy-sistemy/"
             },
             {
               "id": "ns-svc-c4-8",
               "label": "Ремонт тормозного суппорта",
-              "href": "services/remont-tormoznogo-supporta.html"
+              "href": "services/remont-tormoznogo-supporta/"
             },
             {
               "id": "ns-svc-c4-9",
               "label": "Замена тормозного суппорта",
-              "href": "services/zamena-tormoznogo-supporta.html"
+              "href": "services/zamena-tormoznogo-supporta/"
             },
             {
               "id": "ns-svc-c4-10",
               "label": "Ремонт ручника автомобиля",
-              "href": "services/remont-ruchnika-avtomobilya.html"
+              "href": "services/remont-ruchnika-avtomobilya/"
             }
           ]
         },
@@ -338,27 +338,27 @@
             {
               "id": "ns-svc-c5-1",
               "label": "Замена шаровой опоры",
-              "href": "services/zamena-sharovoy-opory.html"
+              "href": "services/zamena-sharovoy-opory/"
             },
             {
               "id": "ns-svc-c5-2",
               "label": "Замена насоса ГУР",
-              "href": "services/zamena-nasosa-gur.html"
+              "href": "services/zamena-nasosa-gur/"
             },
             {
               "id": "ns-svc-c5-3",
               "label": "Замена рулевых наконечников",
-              "href": "services/zamena-rulevyh-nakonechnikov.html"
+              "href": "services/zamena-rulevyh-nakonechnikov/"
             },
             {
               "id": "ns-svc-c5-4",
               "label": "Замена жидкости ГУР",
-              "href": "services/zamena-zhidkosti-gur.html"
+              "href": "services/zamena-zhidkosti-gur/"
             },
             {
               "id": "ns-svc-c5-5",
               "label": "Замена рулевой тяги автомобиля",
-              "href": "services/zamena-rulevoy-tyagi-avtomobilya.html"
+              "href": "services/zamena-rulevoy-tyagi-avtomobilya/"
             }
           ]
         },
@@ -370,17 +370,17 @@
             {
               "id": "ns-svc-c6-1",
               "label": "Развал-схождение всех колес",
-              "href": "services/razval-shozhdenie-vseh-koles.html"
+              "href": "services/razval-shozhdenie-vseh-koles/"
             },
             {
               "id": "ns-svc-c6-2",
               "label": "Развал-схождение передних колес",
-              "href": "services/razval-shozhdenie-perednih-koles.html"
+              "href": "services/razval-shozhdenie-perednih-koles/"
             },
             {
               "id": "ns-svc-c6-3",
               "label": "Развал-схождение задних колес",
-              "href": "services/razval-shozhdenie-zadnih-koles.html"
+              "href": "services/razval-shozhdenie-zadnih-koles/"
             }
           ]
         },
@@ -392,42 +392,42 @@
             {
               "id": "ns-svc-c7-1",
               "label": "Замена радиатора автомобиля",
-              "href": "services/zamena-radiatora-avtomobilya.html"
+              "href": "services/zamena-radiatora-avtomobilya/"
             },
             {
               "id": "ns-svc-c7-2",
               "label": "Замена теплообменника",
-              "href": "services/zamena-teploobmennika.html"
+              "href": "services/zamena-teploobmennika/"
             },
             {
               "id": "ns-svc-c7-3",
               "label": "Замена патрубков радиатора автомобиля",
-              "href": "services/zamena-patrubkov-radiatora-avtomobilya.html"
+              "href": "services/zamena-patrubkov-radiatora-avtomobilya/"
             },
             {
               "id": "ns-svc-c7-4",
               "label": "Замена термостата автомобиля",
-              "href": "services/zamena-termostata-avtomobilya.html"
+              "href": "services/zamena-termostata-avtomobilya/"
             },
             {
               "id": "ns-svc-c7-5",
               "label": "Замена вентилятора радиатора",
-              "href": "services/zamena-ventilyatora-radiatora.html"
+              "href": "services/zamena-ventilyatora-radiatora/"
             },
             {
               "id": "ns-svc-c7-6",
               "label": "Ремонт вентилятора радиатора",
-              "href": "services/remont-ventilyatora-radiatora.html"
+              "href": "services/remont-ventilyatora-radiatora/"
             },
             {
               "id": "ns-svc-c7-7",
               "label": "Промывка радиатора",
-              "href": "services/promyvka-radiatora.html"
+              "href": "services/promyvka-radiatora/"
             },
             {
               "id": "ns-svc-c7-8",
               "label": "Промывка системы охлаждения",
-              "href": "services/promyvka-sistemy-ohlazhdeniya.html"
+              "href": "services/promyvka-sistemy-ohlazhdeniya/"
             }
           ]
         },
@@ -439,37 +439,37 @@
             {
               "id": "ns-svc-c8-1",
               "label": "Замена бензонасоса автомобиля",
-              "href": "services/zamena-benzonasosa-avtomobilya.html"
+              "href": "services/zamena-benzonasosa-avtomobilya/"
             },
             {
               "id": "ns-svc-c8-2",
               "label": "Промывка бензиновых форсунок",
-              "href": "services/promyvka-benzinovyh-forsunok.html"
+              "href": "services/promyvka-benzinovyh-forsunok/"
             },
             {
               "id": "ns-svc-c8-3",
               "label": "Чистка дроссельной заслонки",
-              "href": "services/chistka-drosselnoy-zaslonki.html"
+              "href": "services/chistka-drosselnoy-zaslonki/"
             },
             {
               "id": "ns-svc-c8-4",
               "label": "Замена топливной рампы",
-              "href": "services/zamena-toplivnoy-rampy.html"
+              "href": "services/zamena-toplivnoy-rampy/"
             },
             {
               "id": "ns-svc-c8-5",
               "label": "Замена впускного коллектора",
-              "href": "services/zamena-vpusknogo-kollektora.html"
+              "href": "services/zamena-vpusknogo-kollektora/"
             },
             {
               "id": "ns-svc-c8-6",
               "label": "Замена выпускного коллектора",
-              "href": "services/zamena-vypusknogo-kollektora.html"
+              "href": "services/zamena-vypusknogo-kollektora/"
             },
             {
               "id": "ns-svc-c8-7",
               "label": "Замена бензиновых форсунок",
-              "href": "services/zamena-benzinovyh-forsunok.html"
+              "href": "services/zamena-benzinovyh-forsunok/"
             }
           ]
         },
@@ -481,62 +481,62 @@
             {
               "id": "ns-svc-c9-1",
               "label": "Диагностика двигателя автомобиля",
-              "href": "services/diagnostika-dvigatelya-avtomobilya.html"
+              "href": "services/diagnostika-dvigatelya-avtomobilya/"
             },
             {
               "id": "ns-svc-c9-2",
               "label": "Замер компрессии двигателя автомобиля",
-              "href": "services/zamer-kompressii-dvigatelya-avtomobilya.html"
+              "href": "services/zamer-kompressii-dvigatelya-avtomobilya/"
             },
             {
               "id": "ns-svc-c9-3",
               "label": "Замена помпы двигателя (водяного насоса)",
-              "href": "services/zamena-pompy-dvigatelya-vodyanogo-nasosa.html"
+              "href": "services/zamena-pompy-dvigatelya-vodyanogo-nasosa/"
             },
             {
               "id": "ns-svc-c9-4",
               "label": "Замена подушек двигателя",
-              "href": "services/zamena-podushek-dvigatelya.html"
+              "href": "services/zamena-podushek-dvigatelya/"
             },
             {
               "id": "ns-svc-c9-5",
               "label": "Замена поддона двигателя",
-              "href": "services/zamena-poddona-dvigatelya.html"
+              "href": "services/zamena-poddona-dvigatelya/"
             },
             {
               "id": "ns-svc-c9-6",
               "label": "Замена поршневых колец двигателя",
-              "href": "services/zamena-porshnevyh-kolets-dvigatelya.html"
+              "href": "services/zamena-porshnevyh-kolets-dvigatelya/"
             },
             {
               "id": "ns-svc-c9-7",
               "label": "Замена прокладки поддона",
-              "href": "services/zamena-prokladki-poddona.html"
+              "href": "services/zamena-prokladki-poddona/"
             },
             {
               "id": "ns-svc-c9-8",
               "label": "Замена распредвала",
-              "href": "services/zamena-raspredvala.html"
+              "href": "services/zamena-raspredvala/"
             },
             {
               "id": "ns-svc-c9-9",
               "label": "Замена катушки зажигания (модуля)",
-              "href": "services/zamena-katushki-zazhiganiya-modulya.html"
+              "href": "services/zamena-katushki-zazhiganiya-modulya/"
             },
             {
               "id": "ns-svc-c9-10",
               "label": "Замена масляного насоса",
-              "href": "services/zamena-maslyanogo-nasosa.html"
+              "href": "services/zamena-maslyanogo-nasosa/"
             },
             {
               "id": "ns-svc-c9-11",
               "label": "Замена двигателя в сборе",
-              "href": "services/zamena-dvigatelya-v-sbore.html"
+              "href": "services/zamena-dvigatelya-v-sbore/"
             },
             {
               "id": "ns-svc-c9-12",
               "label": "Установка защиты картера",
-              "href": "services/ustanovka-zaschity-kartera.html"
+              "href": "services/ustanovka-zaschity-kartera/"
             }
           ]
         },
@@ -548,22 +548,22 @@
             {
               "id": "ns-svc-c10-1",
               "label": "Замена привода колес",
-              "href": "services/zamena-privoda-koles.html"
+              "href": "services/zamena-privoda-koles/"
             },
             {
               "id": "ns-svc-c10-2",
               "label": "Ремонт раздаточной коробки",
-              "href": "services/remont-razdatochnoy-korobki.html"
+              "href": "services/remont-razdatochnoy-korobki/"
             },
             {
               "id": "ns-svc-c10-3",
               "label": "Замена масла в раздаточной коробке",
-              "href": "services/zamena-masla-v-razdatochnoy-korobke.html"
+              "href": "services/zamena-masla-v-razdatochnoy-korobke/"
             },
             {
               "id": "ns-svc-c10-4",
               "label": "Замена ШРУСа",
-              "href": "services/zamena-shrusa.html"
+              "href": "services/zamena-shrusa/"
             }
           ]
         },
@@ -575,87 +575,87 @@
             {
               "id": "ns-svc-c11-1",
               "label": "Замена аккумулятора автомобиля",
-              "href": "services/zamena-akkumulyatora-avtomobilya.html"
+              "href": "services/zamena-akkumulyatora-avtomobilya/"
             },
             {
               "id": "ns-svc-c11-2",
               "label": "Замена лампочки в фаре",
-              "href": "services/zamena-lampochki-v-fare.html"
+              "href": "services/zamena-lampochki-v-fare/"
             },
             {
               "id": "ns-svc-c11-3",
               "label": "Замена блока предохранителей автомобиля",
-              "href": "services/zamena-bloka-predohraniteley-avtomobilya.html"
+              "href": "services/zamena-bloka-predohraniteley-avtomobilya/"
             },
             {
               "id": "ns-svc-c11-4",
               "label": "Замена фары",
-              "href": "services/zamena-fary.html"
+              "href": "services/zamena-fary/"
             },
             {
               "id": "ns-svc-c11-5",
               "label": "Ремонт печки автомобиля",
-              "href": "services/remont-pechki-avtomobilya.html"
+              "href": "services/remont-pechki-avtomobilya/"
             },
             {
               "id": "ns-svc-c11-6",
               "label": "Ремонт системы зажигания",
-              "href": "services/remont-sistemy-zazhiganiya.html"
+              "href": "services/remont-sistemy-zazhiganiya/"
             },
             {
               "id": "ns-svc-c11-7",
               "label": "Замена датчиков системы топлива",
-              "href": "services/zamena-datchikov-sistemy-topliva.html"
+              "href": "services/zamena-datchikov-sistemy-topliva/"
             },
             {
               "id": "ns-svc-c11-8",
               "label": "Замена датчиков управления двигателем",
-              "href": "services/zamena-datchikov-upravleniya-dvigatelem.html"
+              "href": "services/zamena-datchikov-upravleniya-dvigatelem/"
             },
             {
               "id": "ns-svc-c11-9",
               "label": "Замена датчиков уровня жидкостей",
-              "href": "services/zamena-datchikov-urovnya-zhidkostey.html"
+              "href": "services/zamena-datchikov-urovnya-zhidkostey/"
             },
             {
               "id": "ns-svc-c11-10",
               "label": "Замена датчиков охлаждения двигателя",
-              "href": "services/zamena-datchikov-ohlazhdeniya-dvigatelya.html"
+              "href": "services/zamena-datchikov-ohlazhdeniya-dvigatelya/"
             },
             {
               "id": "ns-svc-c11-11",
               "label": "Замена датчиков выхлопа автомобиля",
-              "href": "services/zamena-datchikov-vyhlopa-avtomobilya.html"
+              "href": "services/zamena-datchikov-vyhlopa-avtomobilya/"
             },
             {
               "id": "ns-svc-c11-12",
               "label": "Замена датчиков тормозной системы",
-              "href": "services/zamena-datchikov-tormoznoy-sistemy.html"
+              "href": "services/zamena-datchikov-tormoznoy-sistemy/"
             },
             {
               "id": "ns-svc-c11-13",
               "label": "Замена датчиков рулевой системы",
-              "href": "services/zamena-datchikov-rulevoy-sistemy.html"
+              "href": "services/zamena-datchikov-rulevoy-sistemy/"
             },
             {
               "id": "ns-svc-c11-14",
               "label": "Замена датчиков автокондиционера",
-              "href": "services/zamena-datchikov-avtokonditsionera.html"
+              "href": "services/zamena-datchikov-avtokonditsionera/"
             },
             {
               "id": "ns-svc-c11-15",
               "label": "Замена датчиков системы безопасности",
-              "href": "services/zamena-datchikov-sistemy-bezopasnosti.html"
+              "href": "services/zamena-datchikov-sistemy-bezopasnosti/"
             },
             {
               "id": "ns-svc-c11-16",
               "label": "Автоэлектрик",
-              "href": "services/avtoelektrik.html"
+              "href": "services/avtoelektrik/"
             },
             {
               "id": "ns-svc-c11-17",
               "label": "Установка сигнализации",
-              "href": "services/ustanovka-signalizatsii.html"
+              "href": "services/ustanovka-signalizatsii/"
             }
           ]
         },
@@ -667,37 +667,37 @@
             {
               "id": "ns-svc-c12-1",
               "label": "Заправка кондиционера автомобиля",
-              "href": "services/zapravka-konditsionera-avtomobilya.html"
+              "href": "services/zapravka-konditsionera-avtomobilya/"
             },
             {
               "id": "ns-svc-c12-2",
               "label": "Дезинфекция кондиционера автомобиля",
-              "href": "services/dezinfektsiya-konditsionera-avtomobilya.html"
+              "href": "services/dezinfektsiya-konditsionera-avtomobilya/"
             },
             {
               "id": "ns-svc-c12-3",
               "label": "Замена ремня компрессора кондиционера",
-              "href": "services/zamena-remnya-kompressora-konditsionera.html"
+              "href": "services/zamena-remnya-kompressora-konditsionera/"
             },
             {
               "id": "ns-svc-c12-4",
               "label": "Ремонт автокондиционера",
-              "href": "services/remont-avtokonditsionera.html"
+              "href": "services/remont-avtokonditsionera/"
             },
             {
               "id": "ns-svc-c12-5",
               "label": "Замена компрессора автокондиционера",
-              "href": "services/zamena-kompressora-avtokonditsionera.html"
+              "href": "services/zamena-kompressora-avtokonditsionera/"
             },
             {
               "id": "ns-svc-c12-6",
               "label": "Замена трубок автокондиционера",
-              "href": "services/zamena-trubok-avtokonditsionera.html"
+              "href": "services/zamena-trubok-avtokonditsionera/"
             },
             {
               "id": "ns-svc-c12-7",
               "label": "Замена радиатора печки",
-              "href": "services/zamena-radiatora-pechki.html"
+              "href": "services/zamena-radiatora-pechki/"
             }
           ]
         },
@@ -709,22 +709,22 @@
             {
               "id": "ns-svc-c13-1",
               "label": "Замена глушителя",
-              "href": "services/zamena-glushitelya.html"
+              "href": "services/zamena-glushitelya/"
             },
             {
               "id": "ns-svc-c13-2",
               "label": "Замена гофры глушителя автомобиля",
-              "href": "services/zamena-gofry-glushitelya-avtomobilya.html"
+              "href": "services/zamena-gofry-glushitelya-avtomobilya/"
             },
             {
               "id": "ns-svc-c13-3",
               "label": "Замена резонатора глушителя",
-              "href": "services/zamena-rezonatora-glushitelya.html"
+              "href": "services/zamena-rezonatora-glushitelya/"
             },
             {
               "id": "ns-svc-c13-4",
               "label": "Ремонт глушителя автомобиля",
-              "href": "services/remont-glushitelya-avtomobilya.html"
+              "href": "services/remont-glushitelya-avtomobilya/"
             }
           ]
         }
@@ -733,48 +733,48 @@
     {
       "id": "nav-3",
       "label": "АКЦИИ!",
-      "href": "aktsii.html",
+      "href": "aktsii/",
       "subItems": []
     },
     {
       "id": "nav-4",
       "label": "Выполненные работы",
-      "href": "raboty.html",
+      "href": "raboty/",
       "subItems": []
     },
     {
       "id": "nav-5",
       "label": "Отзывы",
-      "href": "otzyvy.html",
+      "href": "otzyvy/",
       "subItems": []
     },
     {
       "id": "nav-6",
       "label": "Преимущества",
-      "href": "preimuschestva.html",
+      "href": "preimuschestva/",
       "subItems": [
         {
           "id": "ns-adv",
           "label": "Все преимущества",
-          "href": "preimuschestva.html",
+          "href": "preimuschestva/",
           "subItems": []
         },
         {
           "id": "ns-7",
           "label": "Гарантия на работы",
-          "href": "garantiya.html",
+          "href": "garantiya/",
           "subItems": []
         },
         {
           "id": "ns-8",
           "label": "Опыт работы с 1996 года",
-          "href": "o-nas.html",
+          "href": "o-nas/",
           "subItems": []
         },
         {
           "id": "ns-9",
           "label": "Удобная запись",
-          "href": "kontakty.html",
+          "href": "kontakty/",
           "subItems": []
         }
       ]
@@ -782,24 +782,24 @@
     {
       "id": "nav-7",
       "label": "О нас",
-      "href": "o-nas.html",
+      "href": "o-nas/",
       "subItems": [
         {
           "id": "ns-10",
           "label": "О компании",
-          "href": "o-nas.html",
+          "href": "o-nas/",
           "subItems": []
         },
         {
           "id": "ns-11",
           "label": "Фотогалерея сервиса",
-          "href": "raboty.html",
+          "href": "raboty/",
           "subItems": []
         },
         {
           "id": "ns-12",
           "label": "Контакты",
-          "href": "kontakty.html",
+          "href": "kontakty/",
           "subItems": []
         }
       ]
@@ -807,7 +807,7 @@
     {
       "id": "nav-8",
       "label": "Контакты",
-      "href": "kontakty.html",
+      "href": "kontakty/",
       "subItems": []
     }
   ],
@@ -5028,12 +5028,12 @@
         {
           "id": "fl-17",
           "label": "Услуги и цены",
-          "href": "uslugi.html"
+          "href": "uslugi/"
         },
         {
           "id": "fl-18",
           "label": "Политика конфиденциальности",
-          "href": "politika.html"
+          "href": "politika/"
         }
       ]
     },
@@ -5044,42 +5044,42 @@
         {
           "id": "fl-19",
           "label": "Акции и скидки",
-          "href": "aktsii.html"
+          "href": "aktsii/"
         },
         {
           "id": "fl-20",
           "label": "Выполненные работы",
-          "href": "raboty.html"
+          "href": "raboty/"
         },
         {
           "id": "fl-21",
           "label": "Отзывы клиентов",
-          "href": "otzyvy.html"
+          "href": "otzyvy/"
         },
         {
           "id": "fl-22",
           "label": "Преимущества сервиса",
-          "href": "preimuschestva.html"
+          "href": "preimuschestva/"
         },
         {
           "id": "fl-23",
           "label": "Гарантия на работы",
-          "href": "garantiya.html"
+          "href": "garantiya/"
         },
         {
           "id": "fl-24",
           "label": "О компании",
-          "href": "o-nas.html"
+          "href": "o-nas/"
         },
         {
           "id": "fl-25",
           "label": "Контакты и проезд",
-          "href": "kontakty.html"
+          "href": "kontakty/"
         }
       ]
     }
   ],
   "footerNote": "© 2026 Автоцентр РиаПром. Все права защищены.",
   "seoCanonical": "",
-  "updatedAt": "2026-12-15T09:53:57.613Z"
+  "updatedAt": "2026-12-15T18:36:19.398Z"
 }

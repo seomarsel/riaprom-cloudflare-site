@@ -71,7 +71,13 @@
     if (low.startsWith('https://') || low.startsWith('http://') || low.startsWith('tel:') || low.startsWith('mailto:')) {
       return t;
     }
-    if (/^(?:\.\.\/|\.\/)?[a-z0-9_/-]+\.html(?:#[a-z0-9_-]+)?$/i.test(t)) {
+    if (/^(?:(?:\.\.\/){1,2}|\.\/)(?:#[a-z0-9_-]+)?$/i.test(t)) {
+      return t;
+    }
+    if (/^(?:(?:\.\.\/){0,2}|\.\/)?[a-z0-9_-]+(?:\/[a-z0-9_-]+)*\/(?:#[a-z0-9_-]+)?$/i.test(t)) {
+      return t;
+    }
+    if (/^(?:(?:\.\.\/){0,2}|\.\/)?[a-z0-9_/-]+\.html(?:#[a-z0-9_-]+)?$/i.test(t)) {
       return t;
     }
     return fallback || '#contacts';
@@ -204,15 +210,33 @@
     return out.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 72) || 'service';
   }
 
+  function normalizeLegacyHref(raw) {
+    const t = String(raw || '').trim();
+    if (!t || /^(?:https?:|tel:|mailto:|#)/i.test(t)) return t;
+    const idxMatch = /^(?:(?:\.\.\/)*|\.\/|\/)?index\.html?(?:#([a-z0-9_-]+))?$/i.exec(t);
+    if (idxMatch) return idxMatch[1] ? '#' + idxMatch[1] : '#top';
+    const svcMatch = /^(?:(?:\.\.\/)*|\.\/|\/)?services\/([a-z0-9_-]+)\.html(?:#([a-z0-9_-]+))?$/i.exec(t);
+    if (svcMatch) {
+      const pfx = t.startsWith('/') ? '/' : '';
+      return pfx + 'services/' + svcMatch[1] + '/' + (svcMatch[2] ? '#' + svcMatch[2] : '');
+    }
+    const pgMatch = /^(?:(?:\.\.\/)*|\.\/|\/)?([a-z0-9_-]+)\.html(?:#([a-z0-9_-]+))?$/i.exec(t);
+    if (pgMatch) {
+      const pfx = t.startsWith('/') ? '/' : '';
+      return pfx + pgMatch[1] + '/' + (pgMatch[2] ? '#' + pgMatch[2] : '');
+    }
+    return t;
+  }
+
   function resolveHref(raw, fallback) {
-    const h = safeHref(raw, fallback || '#contacts');
+    const h = normalizeLegacyHref(safeHref(raw, fallback || '#contacts'));
     const isSubPage = Boolean(CURRENT_SVC_SLUG || CURRENT_PAGE_SLUG);
     if (h.startsWith('#')) {
       if (!isSubPage) return h;
-      if (h === '#top') return ROOT_PREFIX + 'index.html';
+      if (h === '#top') return ROOT_PREFIX || '/';
       const targetId = h.slice(1);
       if (targetId && document.getElementById(targetId)) return h;
-      return ROOT_PREFIX + 'index.html' + h;
+      return (ROOT_PREFIX || '/') + h;
     }
     if (
       ROOT_PREFIX &&
@@ -226,31 +250,38 @@
   }
 
   function applyLinkDataset(a, rawHref, resolvedHref) {
-    if (rawHref.startsWith('#')) {
-      const targetId = rawHref.slice(1);
+    const normRaw = normalizeLegacyHref(rawHref);
+    if (normRaw.startsWith('#')) {
+      const targetId = normRaw.slice(1);
       const isSubPage = Boolean(CURRENT_SVC_SLUG || CURRENT_PAGE_SLUG);
-      if (isSubPage && (rawHref === '#top' || !targetId || !document.getElementById(targetId))) {
+      if (isSubPage && (normRaw === '#top' || !targetId || !document.getElementById(targetId))) {
         a.dataset.homeLink = '1';
-        a.dataset.hash = rawHref;
+        a.dataset.hash = normRaw;
       }
       return;
     }
-    const relMatch = /^(?:\.\.\/|\.\/)?([a-z0-9_-]+)\.html(?:#([a-z0-9_-]+))?$/i.exec(rawHref);
+    const svcMatch = /^(?:(?:\.\.\/)*|\.\/|\/)?services\/([a-z0-9_-]+)(?:\.html|\/)(?:#([a-z0-9_-]+))?$/i.exec(resolvedHref);
+    if (svcMatch) {
+      a.dataset.serviceSlug = svcMatch[1];
+      return;
+    }
+    const homeMatch = /^(?:(?:\.\.\/)+|\.\/|\/)(?:#([a-z0-9_-]+))?$/i.exec(resolvedHref);
+    if (homeMatch) {
+      a.dataset.homeLink = '1';
+      a.dataset.hash = homeMatch[1] ? '#' + homeMatch[1] : '#top';
+      return;
+    }
+    const relMatch = /^(?:(?:\.\.\/)*|\.\/|\/)?([a-z0-9_-]+)(?:\.html|\/)(?:#([a-z0-9_-]+))?$/i.exec(normRaw);
     if (relMatch) {
       const slug = relMatch[1].toLowerCase();
       const hash = relMatch[2] ? '#' + relMatch[2] : '';
       if (slug === 'index') {
         a.dataset.homeLink = '1';
         a.dataset.hash = hash || '#top';
-      } else {
+      } else if (slug !== 'services') {
         a.dataset.pageSlug = slug;
         if (hash) a.dataset.hash = hash;
       }
-      return;
-    }
-    const svcMatch = /^(?:\.\.\/|\.\/)?services\/([a-z0-9_-]+)\.html$/i.exec(resolvedHref);
-    if (svcMatch) {
-      a.dataset.serviceSlug = svcMatch[1];
     }
   }
 
@@ -466,7 +497,7 @@
     if (published) {
       const a = document.createElement('a');
       a.className = 'row-link';
-      a.href = ROOT_PREFIX + 'services/' + slug + '.html';
+      a.href = ROOT_PREFIX + 'services/' + slug + '/';
       a.dataset.serviceSlug = slug;
       const nameWrap = document.createElement('span');
       nameWrap.className = 'row-name';
@@ -581,7 +612,7 @@
     if (metaDesc && svc.seoDescription) {
       metaDesc.setAttribute('content', svc.seoDescription);
     }
-    setCanonicalHref(svc.seoCanonical, '/services/' + (svc.slug || CURRENT_SVC_SLUG));
+    setCanonicalHref(svc.seoCanonical, '/services/' + (svc.slug || CURRENT_SVC_SLUG) + '/');
 
     setText('svc-cat-crumb', svc.categoryTitle);
     setText('svc-title-crumb', svc.title);
@@ -601,7 +632,7 @@
       : -1;
     const catCrumb = document.getElementById('svc-cat-crumb');
     if (catCrumb && catIdx >= 0) {
-      catCrumb.setAttribute('href', ROOT_PREFIX + 'index.html#p' + catIdx);
+      catCrumb.setAttribute('href', (ROOT_PREFIX || '/') + '#p' + catIdx);
       catCrumb.dataset.homeLink = '1';
       catCrumb.dataset.hash = '#p' + catIdx;
     }
@@ -667,7 +698,7 @@
     if (metaDesc && pg.seoDescription) {
       metaDesc.setAttribute('content', pg.seoDescription);
     }
-    setCanonicalHref(pg.seoCanonical, '/' + (pg.slug || CURRENT_PAGE_SLUG));
+    setCanonicalHref(pg.seoCanonical, '/' + (pg.slug || CURRENT_PAGE_SLUG) + '/');
 
     setText('pg-nav-crumb', pg.navLabel || pg.title);
     setText('pg-eyebrow', pg.eyebrow);
@@ -1188,20 +1219,26 @@
       const anyA = e.target.closest('a[href]');
       if (anyA) {
         const href = anyA.getAttribute('href') || '';
-        const svcPath = /^(?:\.\.\/|\.\/)?services\/([a-z0-9_-]+)\.html$/i.exec(href);
+        const svcPath = /^(?:(?:\.\.\/)*|\.\/|\/)?services\/([a-z0-9_-]+)(?:\.html|\/)(?:#([a-z0-9_-]+))?$/i.exec(href);
         if (svcPath) {
           e.preventDefault();
           window.parent.postMessage({ type: 'edgepress:navigate', serviceSlug: svcPath[1], pageSlug: null }, '*');
           return;
         }
-        const pgPath = /^(?:\.\.\/|\.\/)?([a-z0-9_-]+)\.html(?:#([a-z0-9_-]+))?$/i.exec(href);
+        const homePath = /^(?:(?:\.\.\/)+|\.\/|\/)(?:#([a-z0-9_-]+))?$/i.exec(href);
+        if (homePath) {
+          e.preventDefault();
+          window.parent.postMessage({ type: 'edgepress:navigate', serviceSlug: null, pageSlug: null, hash: homePath[1] ? '#' + homePath[1] : '#top' }, '*');
+          return;
+        }
+        const pgPath = /^(?:(?:\.\.\/)*|\.\/|\/)?([a-z0-9_-]+)(?:\.html|\/)(?:#([a-z0-9_-]+))?$/i.exec(href);
         if (pgPath) {
           e.preventDefault();
           const slug = pgPath[1].toLowerCase();
           const hashPart = pgPath[2] ? '#' + pgPath[2] : null;
           if (slug === 'index') {
             window.parent.postMessage({ type: 'edgepress:navigate', serviceSlug: null, pageSlug: null, hash: hashPart || '#top' }, '*');
-          } else {
+          } else if (slug !== 'services') {
             window.parent.postMessage({ type: 'edgepress:navigate', pageSlug: slug, serviceSlug: null, hash: hashPart }, '*');
           }
         }

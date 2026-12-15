@@ -233,6 +233,26 @@ export default {
       }
     }
 
+    if ((request.method === 'GET' || request.method === 'HEAD') && !url.pathname.startsWith('/api/')) {
+      if (/^\/index\.html?$/i.test(url.pathname)) {
+        return Response.redirect(url.origin + '/' + url.search, 301);
+      }
+      const nestedIndex = /^\/(.+?)\/index\.html?$/i.exec(url.pathname);
+      if (nestedIndex) {
+        return Response.redirect(url.origin + '/' + nestedIndex[1] + '/' + url.search, 301);
+      }
+      const htmlExt = /^\/(.+?)\.html?$/i.exec(url.pathname);
+      if (htmlExt) {
+        return Response.redirect(url.origin + '/' + htmlExt[1] + '/' + url.search, 301);
+      }
+      if (url.pathname !== '/' && !url.pathname.endsWith('/')) {
+        const lastSeg = url.pathname.split('/').pop() || '';
+        if (!/\.[a-z0-9]{1,10}$/i.test(lastSeg)) {
+          return Response.redirect(url.origin + url.pathname + '/' + url.search, 301);
+        }
+      }
+    }
+
     const assetRes = await env.ASSETS.fetch(request);
     if (request.method !== 'GET' || assetRes.status !== 200) {
       return assetRes;
@@ -247,7 +267,7 @@ export default {
       let overrideCanonical = '';
       let fallbackCanonical = cleanPath === '/' || cleanPath === '/index.html'
         ? '/'
-        : cleanPath.replace(/\.html$/i, '');
+        : (cleanPath.replace(/\.html$/i, '') + '/');
 
       try {
         const dataReq = new Request(new URL('/data/content.json', url.origin).toString());
@@ -260,7 +280,7 @@ export default {
               fallbackCanonical = '/';
             } else if (cleanPath.startsWith('/services/')) {
               const svcSlug = cleanPath.slice('/services/'.length).replace(/\.html$/i, '');
-              fallbackCanonical = '/services/' + svcSlug;
+              fallbackCanonical = '/services/' + svcSlug + '/';
               if (Array.isArray(liveContent.servicePages)) {
                 const foundSvc = liveContent.servicePages.find((sp) => sp && sp.slug === svcSlug);
                 if (foundSvc && typeof foundSvc.seoCanonical === 'string') {
@@ -269,7 +289,7 @@ export default {
               }
             } else {
               const pageSlug = cleanPath.slice(1).replace(/\.html$/i, '');
-              fallbackCanonical = '/' + pageSlug;
+              fallbackCanonical = '/' + pageSlug + '/';
               if (Array.isArray(liveContent.customPages)) {
                 const foundPage = liveContent.customPages.find((pg) => pg && pg.slug === pageSlug);
                 if (foundPage && typeof foundPage.seoCanonical === 'string') {
