@@ -39,7 +39,7 @@
       "id": "soc-2",
       "label": "Telegram",
       "platform": "telegram",
-      "url": "#contacts"
+      "url": "https://t.me/riaprom"
     }
   ],
   "navItems": [
@@ -5081,5 +5081,5 @@
   ],
   "footerNote": "© 2026 Автоцентр РиаПром. Все права защищены.",
   "seoCanonical": "",
-  "updatedAt": "2026-12-15T08:36:46.585Z"
+  "updatedAt": "2026-12-15T09:53:57.613Z"
 }

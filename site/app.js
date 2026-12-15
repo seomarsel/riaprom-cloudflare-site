@@ -263,7 +263,15 @@
       box.replaceChildren();
       links.forEach((item) => {
         if (!item) return;
-        const href = resolveHref(item.url, '#contacts');
+        let rawSocUrl = String(item.url || '').trim();
+        if (item.platform === 'telegram') {
+          if (/^@[a-z0-9_]{3,64}$/i.test(rawSocUrl)) {
+            rawSocUrl = 'https://t.me/' + rawSocUrl.slice(1);
+          } else if (/^(?:t\.me|telegram\.me)\/[a-z0-9_+/=-]+$/i.test(rawSocUrl)) {
+            rawSocUrl = 'https://t.me/' + rawSocUrl.split('/').slice(1).join('/');
+          }
+        }
+        const href = resolveHref(rawSocUrl, '#contacts');
         const a = document.createElement('a');
         a.href = href;
         const lbl = item.label || item.platform || 'Мессенджер';
