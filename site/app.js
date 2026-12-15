@@ -163,8 +163,10 @@
 
   function cleanTel(phone) {
     const digits = String(phone || '').replace(/[^\d+]/g, '');
-    if (!digits) return 'tel:+73472000874';
-    if (digits.startsWith('8') && digits.length === 11) return 'tel:+7' + digits.slice(1);
+    if (!digits) return 'tel:+73472534699';
+    const d = digits.replace(/\D/g, '');
+    if (d.length === 10) return 'tel:+7' + d;
+    if (d.length === 11 && d.startsWith('8')) return 'tel:+7' + d.slice(1);
     return 'tel:' + (digits.startsWith('+') ? digits : '+' + digits);
   }
 
@@ -813,15 +815,42 @@
       );
     }
 
-    if (data.phone) {
-      const tel = cleanTel(data.phone);
-      ['hdr-phone', 'pnote-phone', 'ct-phone', 'f-phone'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.textContent = data.phone;
-          el.setAttribute('href', tel);
+    const rawPhones = [
+      data.phone,
+      ...(Array.isArray(data.extraPhones) ? data.extraPhones : []),
+    ]
+      .map((x) => String(x || '').trim())
+      .filter(Boolean);
+    const phonesList = [];
+    rawPhones.forEach((p) => {
+      if (!phonesList.includes(p)) phonesList.push(p);
+    });
+    if (phonesList.length) {
+      const fillPhoneList = (containerId, singleId, linkClass, separator) => {
+        const box = document.getElementById(containerId);
+        if (box) {
+          box.replaceChildren();
+          phonesList.forEach((num, idx) => {
+            if (idx > 0 && separator) box.appendChild(document.createTextNode(separator));
+            const a = document.createElement('a');
+            if (idx === 0 && singleId) a.id = singleId;
+            if (linkClass) a.className = linkClass;
+            a.href = cleanTel(num);
+            a.textContent = num;
+            box.appendChild(a);
+          });
+        } else if (singleId) {
+          const el = document.getElementById(singleId);
+          if (el) {
+            el.textContent = phonesList[0];
+            el.setAttribute('href', cleanTel(phonesList[0]));
+          }
         }
-      });
+      };
+      fillPhoneList('hdr-phones', 'hdr-phone', 'phone', '');
+      fillPhoneList('ct-phones', 'ct-phone', 'ct-v', '');
+      fillPhoneList('f-phones', 'f-phone', 'f-phone', '');
+      fillPhoneList('pnote-phones', 'pnote-phone', '', ', ');
     }
 
     if (data.hours) {

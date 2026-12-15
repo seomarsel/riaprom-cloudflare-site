@@ -36,9 +36,11 @@ button{font-family:inherit;cursor:pointer}
 :root[data-theme="dark"] .logo .lg-red{fill:#ff3b3b}
 :root[data-theme="dark"] .logo .lg-line{stroke:#ff3b3b}
 .phone-box{flex:none}
-.phone{font-weight:700;font-size:20px;display:block;letter-spacing:.2px;color:var(--text)}
+.phone-list{display:flex;flex-direction:column;gap:1px}
+.phone{font-weight:700;font-size:16px;line-height:1.25;display:block;letter-spacing:.15px;color:var(--text);white-space:nowrap}
+.site.compact .phone{font-size:14.5px;line-height:1.2}
 .phone:hover{color:var(--red)}
-.hours{font-size:13px;font-weight:500;color:var(--text)}
+.hours{font-size:12px;font-weight:500;color:var(--text);margin-top:3px}
 .hdr-msg{display:flex;gap:10px;flex:none}
 .hdr-msg a{display:block;width:38px;height:38px;border-radius:11px;transition:transform .18s,box-shadow .18s}
 .hdr-msg a:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.28)}
@@ -172,8 +174,8 @@ button{font-family:inherit;cursor:pointer}
 @media (max-width:900px){
   .top .wrap{min-height:72px;gap:10px}
   .logo{width:130px}
-  .phone{font-size:16px}
-  .hours{font-size:11px}
+  .phone{font-size:14px;line-height:1.25}
+  .hours{font-size:11px;margin-top:2px}
   .btns{display:none}
   .hdr-msg{margin-left:auto;gap:8px}
   .hdr-msg a{width:36px;height:36px}
@@ -202,7 +204,7 @@ button{font-family:inherit;cursor:pointer}
   .card{flex:none;width:100%;max-width:420px}
   .hero{min-height:0}
 }
-@media (max-width:420px){.logo{width:104px}.phone{font-size:14.5px}.hdr-msg{gap:6px}.hdr-msg a{width:32px;height:32px}}
+@media (max-width:420px){.logo{width:100px}.phone{font-size:12.5px;line-height:1.22}.hours{font-size:10.5px}.hdr-msg{gap:6px}.hdr-msg a{width:32px;height:32px}}
 @media (max-width:340px){.hdr-msg{display:none}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -427,6 +429,7 @@ button{font-family:inherit;cursor:pointer}
 .ct-ico{flex:none;width:40px;height:40px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(7,38,61,.1)}
 .ct-ico svg{width:20px;height:20px;stroke:var(--red);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ct-row small{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-bottom:3px}
+.ct-phones{display:flex;flex-direction:column;gap:4px}
 .ct-row b,.ct-row a.ct-v{display:block;font-size:17px;font-weight:600;line-height:1.35;color:var(--text)}
 .ct-row a.ct-v:hover{color:var(--red)}
 .ct-msg{display:flex;gap:10px;margin-top:6px}
@@ -448,9 +451,10 @@ button{font-family:inherit;cursor:pointer}
 .f-top{display:grid;grid-template-columns:1.4fr 1fr .8fr;gap:30px;align-items:start;margin-bottom:48px}
 .f-addr{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px}
 .f-addr svg{width:16px;height:22px;flex-none;stroke:var(--red);fill:none;stroke-width:1.5}
-.f-phone{font-size:25px;font-weight:700;display:inline-block;margin-bottom:6px}
+.f-phones{display:flex;flex-direction:column;gap:4px}
+.f-phone{font-size:21px;font-weight:700;display:inline-block;line-height:1.25;margin-bottom:0}
 .f-phone:hover{color:#ff8080}
-.f-hours{font-size:14px;font-weight:500}
+.f-hours{font-size:14px;font-weight:500;margin-top:8px}
 .f-msg{text-align:center}
 .f-ico{display:flex;justify-content:center;gap:14px;margin-bottom:10px}
 .f-ico a{display:block;width:42px;height:42px;border-radius:12px;transition:transform .18s,box-shadow .18s}
