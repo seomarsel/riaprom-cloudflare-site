@@ -6,6 +6,7 @@
   const CURRENT_SVC_ID = (document.body && document.body.dataset && document.body.dataset.serviceId) || '';
   const CURRENT_PAGE_SLUG = (document.body && document.body.dataset && document.body.dataset.pageSlug) || '';
   const CURRENT_PAGE_ID = (document.body && document.body.dataset && document.body.dataset.pageId) || '';
+  const CURRENT_PAGE_TEMPLATE = (document.body && document.body.dataset && document.body.dataset.pageTemplate) || '';
 
   const ACCENT_MAP = {
     terracotta: { primary: '#e01e1e', hover: '#b81414' },
@@ -210,6 +211,55 @@
     return out.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 72) || 'service';
   }
 
+  const SYSTEMS_CAT_IDS = ['cat-7', 'cat-8', 'cat-9', 'cat-10', 'cat-11', 'cat-12', 'cat-13'];
+  const DEFAULT_CATEGORY_SLUGS = {
+    'cat-0': 'tehnicheskoe-obsluzhivanie',
+    'cat-1': 'zamena-masla-i-zhidkostey',
+    'cat-2': 'diagnostika-avtomobilya',
+    'cat-3': 'remont-hodovoy-chasti',
+    'cat-4': 'remont-tormoznoy-sistemy',
+    'cat-5': 'remont-rulevogo-upravleniya',
+    'cat-6': 'shod-razval',
+    'cat-7': 'remont-sistemy-ohlazhdeniya',
+    'cat-8': 'remont-toplivnoy-sistemy',
+    'cat-9': 'remont-dvigatelya',
+    'cat-10': 'remont-transmissii',
+    'cat-11': 'remont-avtoelektriki',
+    'cat-12': 'obsluzhivanie-konditsionera',
+    'cat-13': 'remont-vyhlopnyh-sistem'
+  };
+
+  function findCategoryPageJs(cat, customPages) {
+    if (!cat || !Array.isArray(customPages)) return null;
+    const specSlug = DEFAULT_CATEGORY_SLUGS[cat.id];
+    return customPages.find((pg) =>
+      pg && (pg.categoryId === cat.id || pg.id === 'page-cat-' + cat.id || (specSlug && pg.slug === specSlug))
+    ) || null;
+  }
+
+  function resolveCatSlugJs(cat, customPages) {
+    if (!cat) return '';
+    const matched = findCategoryPageJs(cat, customPages);
+    if (matched && matched.slug) return matched.slug;
+    return DEFAULT_CATEGORY_SLUGS[cat.id] || slugifyRu(cat.title || cat.quickLabel || cat.id || '');
+  }
+
+  function resolveSystemsSlugJs(customPages) {
+    if (Array.isArray(customPages)) {
+      const matched = customPages.find((pg) => pg && (pg.template === 'systems' || pg.id === 'page-sistemy-avtomobilya'));
+      if (matched && matched.slug) return matched.slug;
+    }
+    return 'sistemy-avtomobilya';
+  }
+
+  function resolveCatalogSlugJs(customPages) {
+    if (Array.isArray(customPages)) {
+      const matched = customPages.find((pg) => pg && (pg.template === 'catalog' || pg.id === 'page-uslugi'));
+      if (matched && matched.slug) return matched.slug;
+    }
+    return 'uslugi';
+  }
+
   function normalizeLegacyHref(raw) {
     const t = String(raw || '').trim();
     if (!t || /^(?:https?:|tel:|mailto:|#)/i.test(t)) return t;
@@ -324,7 +374,7 @@
     });
   }
 
-  function renderMainMenu(navItems) {
+  function renderMainMenu(navItems, categories, customPages) {
     const ul = document.getElementById('main-menu');
     if (!ul || !Array.isArray(navItems) || !navItems.length) return;
     const nav = $('#nav');
@@ -368,7 +418,14 @@
         subs.forEach((sub) => {
           const sLi = document.createElement('li');
           const sA = document.createElement('a');
-          const rawSub = safeHref(sub.href, '#top');
+          let rawSub = safeHref(sub.href, '#top');
+          const legacySubP = /^#p(\d+)$/.exec(rawSub);
+          if (legacySubP && (item.id === 'nav-2' || /^ns-cat-/.test(sub.id || '')) && Array.isArray(categories)) {
+            const subCat = categories[Number(legacySubP[1])];
+            if (subCat) {
+              rawSub = resolveCatSlugJs(subCat, customPages) + '/';
+            }
+          }
           const resSub = resolveHref(rawSub, '#top');
           sA.href = resSub;
           applyLinkDataset(sA, rawSub, resSub);
@@ -524,7 +581,7 @@
     return li;
   }
 
-  function renderPriceCategories(categories, servicePages) {
+  function renderPriceCategories(categories, servicePages, customPages, indexMap) {
     const pillBox = document.getElementById('pills');
     const accBox = document.getElementById('acc');
     if (!pillBox || !accBox || !Array.isArray(categories) || !categories.length) return;
@@ -533,7 +590,8 @@
     pillBox.replaceChildren();
     accBox.replaceChildren();
 
-    categories.forEach((cat, idx) => {
+    categories.forEach((cat, localIdx) => {
+      const idx = Array.isArray(indexMap) && Number.isInteger(indexMap[localIdx]) ? indexMap[localIdx] : localIdx;
       const a = document.createElement('a');
       a.className = 'qp';
       a.href = '#p' + idx;
@@ -590,6 +648,23 @@
       });
 
       inner.appendChild(ul);
+
+      const catPage = findCategoryPageJs(cat, customPages);
+      if (!catPage || catPage.published !== false) {
+        const catSlug = resolveCatSlugJs(cat, customPages);
+        if (catSlug) {
+          const foot = document.createElement('div');
+          foot.className = 'acc-foot';
+          const catA = document.createElement('a');
+          catA.className = 'acc-cat-link';
+          catA.href = (ROOT_PREFIX || '') + catSlug + '/';
+          catA.dataset.pageSlug = catSlug;
+          catA.textContent = 'Все услуги раздела «' + (cat.title || 'Раздел') + '» →';
+          foot.appendChild(catA);
+          inner.appendChild(foot);
+        }
+      }
+
       body.appendChild(inner);
       article.append(h3, body);
       accBox.appendChild(article);
@@ -627,14 +702,22 @@
     setText('svc-aside-duration', svc.duration);
     setText('svc-aside-warranty', svc.warranty);
 
-    const catIdx = Array.isArray(data.priceCategories)
-      ? data.priceCategories.findIndex((c) => c.id === svc.categoryId || c.title === svc.categoryTitle)
-      : -1;
+    const catObj = Array.isArray(data.priceCategories)
+      ? data.priceCategories.find((c) => c.id === svc.categoryId || c.title === svc.categoryTitle)
+      : null;
+    const catSlug = catObj ? resolveCatSlugJs(catObj, data.customPages) : '';
     const catCrumb = document.getElementById('svc-cat-crumb');
-    if (catCrumb && catIdx >= 0) {
-      catCrumb.setAttribute('href', (ROOT_PREFIX || '/') + '#p' + catIdx);
-      catCrumb.dataset.homeLink = '1';
-      catCrumb.dataset.hash = '#p' + catIdx;
+    if (catCrumb && catSlug) {
+      catCrumb.setAttribute('href', (ROOT_PREFIX || '../../') + catSlug + '/');
+      delete catCrumb.dataset.homeLink;
+      delete catCrumb.dataset.hash;
+      catCrumb.dataset.pageSlug = catSlug;
+    }
+    const catBack = document.getElementById('svc-cat-back');
+    if (catBack && catSlug) {
+      catBack.setAttribute('href', (ROOT_PREFIX || '../../') + catSlug + '/');
+      catBack.dataset.pageSlug = catSlug;
+      catBack.textContent = 'Страница раздела «' + (svc.categoryTitle || (catObj && catObj.title) || 'Раздел') + '» →';
     }
 
     const fullBox = document.getElementById('svc-full-desc');
@@ -672,15 +755,12 @@
     }
 
     const sibUl = document.getElementById('svc-siblings-rows');
-    if (sibUl && Array.isArray(data.priceCategories)) {
-      const cat = data.priceCategories.find((c) => c.id === svc.categoryId || c.title === svc.categoryTitle);
-      if (cat && Array.isArray(cat.items)) {
-        const siblings = cat.items.filter((it) => it && it.id !== svc.id);
-        sibUl.replaceChildren();
-        siblings.forEach((row) => {
-          sibUl.appendChild(createServiceRowLi(row, lookup.byId[row.id]));
-        });
-      }
+    if (sibUl && catObj && Array.isArray(catObj.items)) {
+      const siblings = catObj.items.filter((it) => it && it.id !== svc.id);
+      sibUl.replaceChildren();
+      siblings.forEach((row) => {
+        sibUl.appendChild(createServiceRowLi(row, lookup.byId[row.id]));
+      });
     }
   }
 
@@ -785,6 +865,65 @@
         }
         cardsBox.appendChild(art);
       });
+    }
+
+    if ((pg.template === 'category' || pg.template === 'systems' || CURRENT_PAGE_TEMPLATE === 'category' || CURRENT_PAGE_TEMPLATE === 'systems') && Array.isArray(data.priceCategories)) {
+      let currentCat = null;
+      if (pg.template === 'category' || CURRENT_PAGE_TEMPLATE === 'category') {
+        const targetCatId = pg.categoryId || (pg.id && pg.id.startsWith('page-cat-') ? pg.id.slice('page-cat-'.length) : '');
+        currentCat = data.priceCategories.find((c) =>
+          c && (
+            (targetCatId && c.id === targetCatId) ||
+            resolveCatSlugJs(c, data.customPages) === pg.slug ||
+            c.title === pg.title
+          )
+        );
+        const catRowsUl = document.getElementById('cat-services-rows');
+        if (currentCat && catRowsUl) {
+          const lookup = buildServiceLookup(data.servicePages);
+          const rows = Array.isArray(currentCat.items) ? currentCat.items : [];
+          catRowsUl.replaceChildren();
+          rows.forEach((row) => {
+            catRowsUl.appendChild(createServiceRowLi(row, lookup.byId[row.id]));
+          });
+          setText('cat-acc-title', currentCat.title);
+          setText('cat-acc-count', pluralServices(rows.length));
+          setText('cat-sec-prices-heading', 'Цены раздела «' + currentCat.title + '»');
+        }
+      }
+      const catPillsBox = document.getElementById('cat-pills');
+      if (catPillsBox) {
+        catPillsBox.replaceChildren();
+        const catalogSlug = resolveCatalogSlugJs(data.customPages);
+        const allLink = document.createElement('a');
+        allLink.className = 'qp';
+        allLink.href = (ROOT_PREFIX || '../') + catalogSlug + '/';
+        allLink.dataset.pageSlug = catalogSlug;
+        allLink.textContent = 'Все цены';
+        catPillsBox.appendChild(allLink);
+
+        const isSysPage = pg.template === 'systems' || CURRENT_PAGE_TEMPLATE === 'systems';
+        const sysSlug = resolveSystemsSlugJs(data.customPages);
+        const sysLink = document.createElement('a');
+        sysLink.className = isSysPage ? 'qp on' : 'qp';
+        sysLink.href = (ROOT_PREFIX || '../') + sysSlug + '/';
+        sysLink.dataset.pageSlug = sysSlug;
+        sysLink.textContent = 'Системы автомобиля';
+        catPillsBox.appendChild(sysLink);
+
+        data.priceCategories.forEach((c) => {
+          const cp = findCategoryPageJs(c, data.customPages);
+          if (cp && cp.published === false) return;
+          const cSlug = resolveCatSlugJs(c, data.customPages);
+          const a = document.createElement('a');
+          const isCurrent = !isSysPage && Boolean(currentCat && c.id === currentCat.id);
+          a.className = isCurrent ? 'qp on' : 'qp';
+          a.href = (ROOT_PREFIX || '../') + cSlug + '/';
+          a.dataset.pageSlug = cSlug;
+          a.textContent = c.quickLabel || c.title;
+          catPillsBox.appendChild(a);
+        });
+      }
     }
   }
 
@@ -905,7 +1044,7 @@
     }
 
     if (Array.isArray(data.navItems) && data.navItems.length) {
-      renderMainMenu(data.navItems);
+      renderMainMenu(data.navItems, data.priceCategories, data.customPages);
     }
 
     const lines = Array.isArray(data.heroLines)
@@ -961,7 +1100,21 @@
     }
 
     if (Array.isArray(data.priceCategories) && data.priceCategories.length) {
-      renderPriceCategories(data.priceCategories, data.servicePages);
+      if (CURRENT_PAGE_TEMPLATE === 'systems') {
+        const sysCats = [];
+        const sysIndices = [];
+        data.priceCategories.forEach((c, idx) => {
+          if (c && (SYSTEMS_CAT_IDS.includes(c.id) || idx >= 7)) {
+            sysCats.push(c);
+            sysIndices.push(idx);
+          }
+        });
+        if (sysCats.length) {
+          renderPriceCategories(sysCats, data.servicePages, data.customPages, sysIndices);
+        }
+      } else if (CURRENT_PAGE_TEMPLATE !== 'category') {
+        renderPriceCategories(data.priceCategories, data.servicePages, data.customPages);
+      }
     }
 
     if (isServicePage) {
@@ -1099,10 +1252,25 @@
       const fcols = document.getElementById('fcols');
       if (fcols) {
         fcols.replaceChildren();
+        const sysPageObj = Array.isArray(data.customPages)
+          ? data.customPages.find((pg) => pg && (pg.template === 'systems' || pg.id === 'page-sistemy-avtomobilya'))
+          : null;
+        const canLinkSystems = !sysPageObj || sysPageObj.published !== false;
+        const sysSlug = resolveSystemsSlugJs(data.customPages);
         data.footerColumns.forEach((col) => {
           const wrap = document.createElement('div');
           const h3 = document.createElement('h3');
-          h3.textContent = col.title || '';
+          const colTitle = col.title || '';
+          const isSystemsCol = col.id === 'fc-2' || colTitle.trim().toLowerCase() === 'системы автомобиля';
+          if (isSystemsCol && canLinkSystems && sysSlug) {
+            const hA = document.createElement('a');
+            hA.href = (ROOT_PREFIX || '') + sysSlug + '/';
+            hA.dataset.pageSlug = sysSlug;
+            hA.textContent = colTitle;
+            h3.appendChild(hA);
+          } else {
+            h3.textContent = colTitle;
+          }
           const ul = document.createElement('ul');
           const links = Array.isArray(col.links) ? col.links : [];
           links.forEach((lnk) => {
@@ -1117,7 +1285,14 @@
               btn.addEventListener('click', () => openModal(lnk.action));
               li.appendChild(btn);
             } else {
-              const rawHref = safeHref(lnk.href, '#top');
+              let rawHref = safeHref(lnk.href, '#top');
+              const legacyMatch = /^#p(\d+)$/.exec(rawHref);
+              if (legacyMatch && (col.id === 'fc-1' || col.id === 'fc-2') && Array.isArray(data.priceCategories)) {
+                const targetCat = data.priceCategories[Number(legacyMatch[1])];
+                if (targetCat) {
+                  rawHref = resolveCatSlugJs(targetCat, data.customPages) + '/';
+                }
+              }
               const resolved = resolveHref(rawHref, '#top');
               const a = document.createElement('a');
               a.href = resolved;
