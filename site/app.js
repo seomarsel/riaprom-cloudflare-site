@@ -152,12 +152,16 @@
   function safeVideoSrc(raw) {
     const t = String(raw || '').trim();
     if (!t) return '';
-    if (/[\u0000-\u001f\u007f<>"'`]/.test(t) || t.indexOf('..') !== -1) return '';
-    if (t.startsWith('/') && !t.startsWith('//')) return t;
+    if (/[\u0000-\u001f\u007f<>"'`]/.test(t)) return '';
+    if (t.startsWith('/') && !t.startsWith('//')) {
+      return t.indexOf('..') !== -1 ? '' : t;
+    }
     const low = t.toLowerCase();
-    if (low.startsWith('https://') || low.startsWith('http://')) return t;
+    if (low.startsWith('https://') || low.startsWith('http://')) {
+      return t.indexOf('..') !== -1 ? '' : t;
+    }
     const stripped = t.replace(/^(?:\.\.\/|\.\/)+(?=(?:insta|uploads)\/)/i, '');
-    if (/^(?:insta|uploads)\/[a-z0-9][a-z0-9._/-]*(?:#t=[0-9.,]+)?$/i.test(stripped)) {
+    if (/^(?:insta|uploads)\/[a-z0-9][a-z0-9._/-]*(?:#t=[0-9.,]+)?$/i.test(stripped) && stripped.indexOf('..') === -1) {
       return (ROOT_PREFIX || '') + stripped;
     }
     return '';
