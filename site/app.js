@@ -1026,14 +1026,26 @@
     document.body.style.setProperty('--red', theme.primary);
     document.body.style.setProperty('--red-d', theme.hover);
 
-    if (data.brandName && !isServicePage && !isCustomPage) {
-      document.title = data.brandName + ' — ремонт ходовой, ремонт двигателя, ТО';
-    }
+    const LEGACY_SEO_HEADINGS = {
+      'Цены на ремонт': 'Цены на ремонт авто в Уфе',
+      'Как выглядит сервис': 'Фотогалерея автосервиса в Уфе',
+      'Что говорят наши клиенты': 'Отзывы об автосервисе «РиаПром»',
+      'Автосервис «Риапром»': 'Надёжный автосервис в Уфе с 1996 года',
+      'Автосервис «РиаПром»': 'Надёжный автосервис в Уфе с 1996 года',
+      'Как нас найти': 'Контакты автосервиса в Уфе',
+    };
+    const resolveHydratedHeading = (val) => {
+      const trimmed = typeof val === 'string' ? val.trim() : '';
+      return LEGACY_SEO_HEADINGS[trimmed] || trimmed;
+    };
+
     if (!isServicePage && !isCustomPage) {
+      document.title =
+        (typeof data.seoTitle === 'string' && data.seoTitle.trim()) ||
+        'Автосервис в Уфе «РиаПром» — ремонт авто и ТО с 1996 года';
       setCanonicalHref(data.seoCanonical, '/');
     }
     if (data.brandName) {
-      setText('site-brand', data.brandName);
       setText('footer-brand', data.brandName);
     }
 
@@ -1041,14 +1053,14 @@
     setText('hero-description', data.heroDescription);
     setText('hero-cta', data.heroCtaText);
     setText('toReviews', data.heroReviewsBtnText);
-    setText('prices-heading', data.pricesHeading);
+    setText('prices-heading', resolveHydratedHeading(data.pricesHeading));
     setText('prices-note-text', data.pricesNote);
     setText('reelsEyebrow', data.reelsEyebrow);
     setText('reelsTitle', data.reelsHeading);
     setText('galEyebrow', data.galleryEyebrow);
-    setText('galTitle', data.galleryHeading);
+    setText('galTitle', resolveHydratedHeading(data.galleryHeading));
     setText('rvEyebrow', data.reviewsEyebrow);
-    setText('rvTitle', data.reviewsHeading);
+    setText('rvTitle', resolveHydratedHeading(data.reviewsHeading));
     if (data.reviewsMoreText) {
       const moreEl = document.getElementById('rvMore');
       if (moreEl) {
@@ -1058,14 +1070,14 @@
       }
     }
     setText('about-eyebrow', data.aboutEyebrow);
-    setText('about-heading', data.aboutHeading);
+    setText('about-heading', resolveHydratedHeading(data.aboutHeading));
     setText('about-tagline', data.tagline);
     setText('about-text', data.aboutText);
     setText('ab-end-title', data.aboutCtaHeading);
     setText('ab-end-text', data.aboutCtaText);
     setText('ab-end-btn', data.aboutCtaBtnText);
     setText('ctEyebrow', data.contactsEyebrow);
-    setText('ctTitle', data.contactsHeading);
+    setText('ctTitle', resolveHydratedHeading(data.contactsHeading));
     setText('ct-cta-btn', data.contactsCtaText);
     setText('f-social-heading', data.footerSocialHeading);
     setText('footer-note', data.footerNote);

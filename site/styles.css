@@ -542,6 +542,34 @@ button{font-family:inherit;cursor:pointer}
   .ab-badge b{font-size:64px}
 }
 
+/* ---------- faq ---------- */
+.faq{padding:72px 0 24px;scroll-margin-top:110px}
+.faq-grid{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:48px;align-items:start}
+.faq h2{font-size:clamp(28px,4vw,38px);font-weight:700;margin:0 0 16px;line-height:1.15}
+.faq-lead{font-size:16px;line-height:1.65;color:var(--muted);margin:0 0 24px;max-width:42ch}
+.faq-list{border-top:1px solid var(--line)}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-item summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 0;font-size:17px;font-weight:600;line-height:1.35;color:var(--text);transition:color .2s}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:hover{color:var(--red)}
+.faq-item summary:focus-visible{outline:2px solid var(--red);outline-offset:4px;border-radius:6px}
+.faq-ico{position:relative;flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);transition:border-color .2s,background .2s}
+.faq-ico::before,.faq-ico::after{content:"";position:absolute;left:50%;top:50%;background:var(--text);border-radius:2px;transform:translate(-50%,-50%);transition:transform .22s,opacity .22s,background .2s}
+.faq-ico::before{width:10px;height:2px}
+.faq-ico::after{width:2px;height:10px}
+.faq-item[open] .faq-ico{border-color:var(--red);background:var(--red)}
+.faq-item[open] .faq-ico::before,.faq-item[open] .faq-ico::after{background:#fff}
+.faq-item[open] .faq-ico::after{transform:translate(-50%,-50%) scaleY(0);opacity:0}
+.faq-ans{padding:0 44px 20px 0;font-size:15.5px;line-height:1.68;color:var(--text);opacity:.9}
+.faq-ans p{margin:0}
+.faq-ans a{color:var(--red);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:900px){
+  .faq{padding:48px 0 12px}
+  .faq-grid{grid-template-columns:minmax(0,1fr);gap:24px}
+  .faq-item summary{font-size:16px;padding:18px 0}
+  .faq-ans{padding:0 0 18px;font-size:15px}
+}
+
 /* ---------- service detail page ---------- */
 .hero.svc-hero{min-height:420px}
 .hero.svc-hero .wrap{padding-top:54px;padding-bottom:62px;align-items:flex-start}

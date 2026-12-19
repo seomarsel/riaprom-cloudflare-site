@@ -523,7 +523,7 @@
       "subItems": []
     }
   ],
-  "pricesHeading": "Цены на ремонт",
+  "pricesHeading": "Цены на ремонт авто в Уфе",
   "pricesNote": "Если вы не нашли нужной услуги, обратитесь к менеджеру по телефону",
   "priceCategories": [
     {
@@ -5569,7 +5569,7 @@
     }
   ],
   "galleryEyebrow": "Фотогалерея",
-  "galleryHeading": "Как выглядит сервис",
+  "galleryHeading": "Фотогалерея автосервиса в Уфе",
   "galleryItems": [
     {
       "id": "gal-1",
@@ -5615,7 +5615,7 @@
     }
   ],
   "reviewsEyebrow": "Отзывы",
-  "reviewsHeading": "Что говорят наши клиенты",
+  "reviewsHeading": "Отзывы об автосервисе «РиаПром»",
   "reviewsMoreText": "Больше отзывов",
   "reviewItems": [
     {
@@ -5674,7 +5674,7 @@
     }
   ],
   "aboutEyebrow": "О нас",
-  "aboutHeading": "Автосервис «Риапром»",
+  "aboutHeading": "Надёжный автосервис в Уфе с 1996 года",
   "aboutText": "Наш сервис оснащён современным оборудованием, которое позволяет выполнять работы любой сложности — от планового технического обслуживания до капитального ремонта двигателя и сложного ремонта ходовой части.",
   "aboutBadgeTags": [
     "Современное оборудование",
@@ -5726,7 +5726,7 @@
   "aboutCtaText": "Доверяйте профессионалам — и ваш автомобиль будет в надёжных руках.",
   "aboutCtaBtnText": "Рассчитать стоимость",
   "contactsEyebrow": "Контакты",
-  "contactsHeading": "Как нас найти",
+  "contactsHeading": "Контакты автосервиса в Уфе",
   "contactsCtaText": "Рассчитать стоимость",
   "mapEmbedUrl": "https://yandex.ru/map-widget/v1/?ll=55.995769%2C54.737927&mode=search&oid=164406265705&ol=biz&z=16.42",
   "mapOrgUrl": "https://yandex.ru/maps/org/g_energy_service/164406265705/?utm_medium=mapframe&utm_source=maps",
