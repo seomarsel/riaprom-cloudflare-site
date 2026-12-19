@@ -119,6 +119,171 @@ function injectDynamicCanonical(html, finalHref) {
   return html.replace(/<\/head>/i, tag + '\n</head>');
 }
 
+function escapeXmlWorker(raw) {
+  return String(raw)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function normalizeHttpOriginWorker(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.origin.replace(/\/+$/, '');
+    }
+  } catch (_) {}
+  return null;
+}
+
+function resolveWorkerSitemapOrigin(liveContent, fallbackOrigin) {
+  const robots = typeof (liveContent && liveContent.robotsTxt) === 'string' ? liveContent.robotsTxt : '';
+  const m = /^Sitemap:\s*(\S+)/im.exec(robots);
+  if (m && m[1]) {
+    const fromRobots = normalizeHttpOriginWorker(m[1]);
+    if (fromRobots) return fromRobots;
+  }
+  const fromCan = normalizeHttpOriginWorker(liveContent && liveContent.seoCanonical);
+  if (fromCan) return fromCan;
+  return normalizeHttpOriginWorker(fallbackOrigin) || 'https://riaprom.ru';
+}
+
+function safeWorkerSitemapImgUrl(raw, origin) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return null;
+  if (/[\u0000-\u001f\u007f<>"'`]/.test(trimmed)) return null;
+  if (trimmed.indexOf('..') !== -1) return null;
+  const lower = trimmed.toLowerCase();
+  if (lower.startsWith('https://') || lower.startsWith('http://')) {
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+      if (/\.svg(?:$|\?)/i.test(parsed.pathname)) return null;
+      return parsed.toString();
+    } catch (_) {
+      return null;
+    }
+  }
+  if (trimmed.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return null;
+  if (/\.svg(?:$|\?)/i.test(trimmed)) return null;
+  const cleanRel = trimmed.replace(/^(?:\.\/)+/, '').replace(/^\/+/, '');
+  if (!cleanRel) return null;
+  return origin + '/' + cleanRel;
+}
+
+function buildWorkerSitemapXml(liveContent, fallbackOrigin) {
+  if (!liveContent || typeof liveContent !== 'object') return null;
+  const origin = resolveWorkerSitemapOrigin(liveContent, fallbackOrigin);
+  let lastmod = null;
+  if (liveContent.updatedAt) {
+    const ts = Date.parse(String(liveContent.updatedAt));
+    if (Number.isFinite(ts)) lastmod = new Date(ts).toISOString().slice(0, 10);
+  }
+  const ensureSlash = (p) => {
+    const clean = p.startsWith('/') ? p : '/' + p;
+    if (clean === '/' || clean.endsWith('/')) return clean;
+    const lastSeg = clean.split('/').pop() || '';
+    if (/\.[a-z0-9]{1,10}$/i.test(lastSeg)) return clean;
+    return clean + '/';
+  };
+  const resolveLoc = (rawCan, defaultPath) => {
+    const expected = origin + ensureSlash(defaultPath);
+    const trimmed = String(rawCan || '').trim();
+    if (!trimmed) return expected;
+    if (/[\u0000-\u001f\u007f<>"'`]/.test(trimmed)) return expected;
+    const lower = trimmed.toLowerCase();
+    if (lower.startsWith('https://') || lower.startsWith('http://')) {
+      try {
+        const parsed = new URL(trimmed);
+        if ((parsed.protocol !== 'https:' && parsed.protocol !== 'http:') || parsed.origin !== origin || parsed.search) return null;
+        return origin + ensureSlash(parsed.pathname);
+      } catch (_) {
+        return null;
+      }
+    }
+    if (trimmed.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(trimmed) || trimmed.indexOf('..') !== -1 || trimmed.indexOf('?') !== -1) return null;
+    return origin + ensureSlash(trimmed);
+  };
+  const galleryImages = [];
+  const seenImg = new Set();
+  if (Array.isArray(liveContent.galleryItems)) {
+    for (const g of liveContent.galleryItems) {
+      const loc = safeWorkerSitemapImgUrl(g && g.src, origin);
+      if (loc && !seenImg.has(loc)) {
+        seenImg.add(loc);
+        galleryImages.push({ loc, title: String((g && g.title) || '').trim() });
+      }
+    }
+  }
+  const seenLoc = new Set();
+  const entries = [];
+  let imageCount = 0;
+  const pushEntry = (rawCan, defaultPath, changefreq, priority, images) => {
+    const loc = resolveLoc(rawCan, defaultPath);
+    if (!loc || seenLoc.has(loc)) return;
+    const expected = origin + ensureSlash(defaultPath);
+    if (rawCan && String(rawCan).trim() && loc !== expected) return;
+    seenLoc.add(loc);
+    const imgs = Array.isArray(images) ? images : [];
+    imageCount += imgs.length;
+    entries.push({ loc, lastmod, changefreq, priority: priority.toFixed(1), images: imgs });
+  };
+  pushEntry(liveContent.seoCanonical, '/', 'weekly', 1.0, galleryImages);
+  if (Array.isArray(liveContent.customPages)) {
+    for (const pg of liveContent.customPages) {
+      if (!pg || pg.published === false) continue;
+      const slug = String(pg.slug || '').trim().toLowerCase().replace(/^\/+|\/+$/g, '').replace(/[^a-z0-9_-]/g, '');
+      if (!slug) continue;
+      let freq = 'monthly';
+      let prio = 0.7;
+      let imgs = [];
+      if (slug === 'uslugi' || slug === 'sistemy-avtomobilya' || pg.template === 'category') {
+        freq = 'weekly';
+        prio = 0.9;
+      } else if (slug === 'politika') {
+        freq = 'yearly';
+        prio = 0.3;
+      } else if (slug === 'raboty') {
+        imgs = galleryImages;
+      }
+      pushEntry(pg.seoCanonical, '/' + slug + '/', freq, prio, imgs);
+    }
+  }
+  if (Array.isArray(liveContent.servicePages)) {
+    for (const sp of liveContent.servicePages) {
+      if (!sp || sp.published === false) continue;
+      const slug = String(sp.slug || '').trim().replace(/^\/+|\/+$/g, '');
+      if (!slug || slug.indexOf('..') !== -1 || /[^a-zA-Z0-9_-]/.test(slug)) continue;
+      pushEntry(sp.seoCanonical, '/services/' + slug + '/', 'monthly', 0.8, []);
+    }
+  }
+  if (entries.length === 0) return null;
+  const ns = imageCount > 0
+    ? 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'
+    : 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
+  const lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset ' + ns + '>'];
+  for (const e of entries) {
+    lines.push('  <url>');
+    lines.push('    <loc>' + escapeXmlWorker(e.loc) + '</loc>');
+    if (e.lastmod) lines.push('    <lastmod>' + escapeXmlWorker(e.lastmod) + '</lastmod>');
+    lines.push('    <changefreq>' + e.changefreq + '</changefreq>');
+    lines.push('    <priority>' + e.priority + '</priority>');
+    for (const img of e.images) {
+      lines.push('    <image:image>');
+      lines.push('      <image:loc>' + escapeXmlWorker(img.loc) + '</image:loc>');
+      if (img.title) lines.push('      <image:title>' + escapeXmlWorker(img.title) + '</image:title>');
+      lines.push('    </image:image>');
+    }
+    lines.push('  </url>');
+  }
+  lines.push('</urlset>');
+  return lines.join('\n') + '\n';
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -275,6 +440,28 @@ export default {
                 },
               });
             }
+          }
+        }
+      } catch (_) {}
+      return env.ASSETS.fetch(request);
+    }
+
+    if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname === '/sitemap.xml') {
+      try {
+        const dataReq = new Request(new URL('/data/content.json', url.origin).toString());
+        const dataRes = await env.ASSETS.fetch(dataReq);
+        if (dataRes && dataRes.ok) {
+          const liveContent = await dataRes.json();
+          const xml = buildWorkerSitemapXml(liveContent, url.origin);
+          if (xml) {
+            return new Response(request.method === 'HEAD' ? null : xml, {
+              status: 200,
+              headers: {
+                'Content-Type': 'application/xml; charset=utf-8',
+                'Cache-Control': 'public, max-age=3600, must-revalidate',
+                'X-Content-Type-Options': 'nosniff',
+              },
+            });
           }
         }
       } catch (_) {}

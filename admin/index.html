@@ -97,7 +97,7 @@
                 <span id="nav-pages-count" class="nav-count">0</span>
               </button>
               <button type="button" class="nav-btn" data-sec="footer">6) Футер</button>
-              <button type="button" class="nav-btn" data-sec="seo">7) SEO и robots.txt</button>
+              <button type="button" class="nav-btn" data-sec="seo">7) SEO (robots / sitemap)</button>
             </nav>
           </aside>
 
@@ -485,11 +485,11 @@
               </div>
             </div>
 
-            <!-- 7) SEO и robots.txt -->
+            <!-- 7) SEO (robots / sitemap) -->
             <div class="sec-pane" data-pane="seo" hidden>
               <div class="pane-head">
-                <h2>7) SEO и robots.txt</h2>
-                <p>Управление индексацией сайта поисковыми системами Яндекс и Google.</p>
+                <h2>7) SEO (robots.txt и sitemap.xml)</h2>
+                <p>Управление индексацией сайта поисковыми системами Яндекс и Google и автоматическая карта сайта.</p>
               </div>
               <div class="subblock">
                 <div class="subblock-head">
@@ -502,6 +502,17 @@
                 </label>
                 <div class="seo-stats" id="robots-stats">0 строк · 0 байт</div>
               </div>
+              <div class="subblock" style="margin-top:16px">
+                <div class="subblock-head">
+                  <h3>Автоматическая карта сайта /sitemap.xml</h3>
+                  <a href="https://riaprom.ru/sitemap.xml" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-sm">Открыть sitemap.xml</a>
+                </div>
+                <label class="field">
+                  <span>Предпросмотр (обновляется автоматически при публикации)</span>
+                  <textarea id="ed-sitemapPreview" class="mono-textarea" rows="12" readonly spellcheck="false"></textarea>
+                </label>
+                <div class="seo-stats" id="sitemap-stats">0 URL</div>
+              </div>
               <div class="seo-hint-box">
                 <strong>Что уже настроено по умолчанию:</strong>
                 <ul>
@@ -509,6 +520,7 @@
                   <li>Разрешены CSS, JS, шрифты, <code>/uploads/</code> и <code>/insta/</code> для корректного рендеринга страниц и индексации медиа.</li>
                   <li>Добавлен <code>Clean-param</code> для Яндекса и лимит нагрузки для AhrefsBot / SemrushBot (MJ12bot и DotBot закрыты).</li>
                   <li>Legacy-ссылки <code>.html</code> намеренно не запрещены, чтобы поисковики корректно считали 301-редирект на URL со слешем <code>/</code>.</li>
+                  <li><code>/sitemap.xml</code> автоматически включает главную, опубликованные разделы и услуги с каноническими URL, <code>&lt;lastmod&gt;</code>, <code>&lt;priority&gt;</code> и изображениями галереи.</li>
                 </ul>
               </div>
             </div>
@@ -522,6 +534,6 @@
       </section>
     </main>
 
-    <script src="./admin.js?v=96ed4485"></script>
+    <script src="./admin.js?v=10702c48"></script>
   </body>
 </html>
