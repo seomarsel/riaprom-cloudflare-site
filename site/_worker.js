@@ -256,6 +256,31 @@ export default {
       }
     }
 
+    if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname === '/robots.txt') {
+      try {
+        const dataReq = new Request(new URL('/data/content.json', url.origin).toString());
+        const dataRes = await env.ASSETS.fetch(dataReq);
+        if (dataRes && dataRes.ok) {
+          const liveContent = await dataRes.json();
+          if (liveContent && typeof liveContent.robotsTxt === 'string') {
+            const cleaned = liveContent.robotsTxt.replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').trim();
+            if (cleaned) {
+              const body = cleaned + '\n';
+              return new Response(request.method === 'HEAD' ? null : body, {
+                status: 200,
+                headers: {
+                  'Content-Type': 'text/plain; charset=utf-8',
+                  'Cache-Control': 'public, max-age=300, must-revalidate',
+                  'X-Content-Type-Options': 'nosniff',
+                },
+              });
+            }
+          }
+        }
+      } catch (_) {}
+      return env.ASSETS.fetch(request);
+    }
+
     const assetRes = await env.ASSETS.fetch(request);
     if (request.method !== 'GET' || assetRes.status !== 200) {
       return assetRes;

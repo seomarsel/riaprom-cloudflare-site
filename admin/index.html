@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Админ-панель — Управление сайтом</title>
-    <link rel="stylesheet" href="./admin.css?v=2b5a524f" />
+    <link rel="stylesheet" href="./admin.css?v=7625f5d5" />
   </head>
   <body>
     <header class="admin-header">
@@ -97,6 +97,7 @@
                 <span id="nav-pages-count" class="nav-count">0</span>
               </button>
               <button type="button" class="nav-btn" data-sec="footer">6) Футер</button>
+              <button type="button" class="nav-btn" data-sec="seo">7) SEO и robots.txt</button>
             </nav>
           </aside>
 
@@ -484,6 +485,34 @@
               </div>
             </div>
 
+            <!-- 7) SEO и robots.txt -->
+            <div class="sec-pane" data-pane="seo" hidden>
+              <div class="pane-head">
+                <h2>7) SEO и robots.txt</h2>
+                <p>Управление индексацией сайта поисковыми системами Яндекс и Google.</p>
+              </div>
+              <div class="subblock">
+                <div class="subblock-head">
+                  <h3>Файл /robots.txt</h3>
+                  <button type="button" id="reset-robots-btn" class="btn-secondary btn-sm">Восстановить SEO-шаблон</button>
+                </div>
+                <label class="field">
+                  <span>Содержимое robots.txt</span>
+                  <textarea id="ed-robotsTxt" class="mono-textarea" rows="20" spellcheck="false" placeholder="User-agent: *"></textarea>
+                </label>
+                <div class="seo-stats" id="robots-stats">0 строк · 0 байт</div>
+              </div>
+              <div class="seo-hint-box">
+                <strong>Что уже настроено по умолчанию:</strong>
+                <ul>
+                  <li>Закрыты служебные разделы (<code>/api/</code>, <code>/data/</code>, <code>/admin/</code>, <code>/cgi-bin/</code>, <code>/*.json$</code>) и дубли с GET-параметрами (<code>/*?*</code>).</li>
+                  <li>Разрешены CSS, JS, шрифты, <code>/uploads/</code> и <code>/insta/</code> для корректного рендеринга страниц и индексации медиа.</li>
+                  <li>Добавлен <code>Clean-param</code> для Яндекса и лимит нагрузки для AhrefsBot / SemrushBot (MJ12bot и DotBot закрыты).</li>
+                  <li>Legacy-ссылки <code>.html</code> намеренно не запрещены, чтобы поисковики корректно считали 301-редирект на URL со слешем <code>/</code>.</li>
+                </ul>
+              </div>
+            </div>
+
             <div class="window-footer">
               <button type="button" id="reset-btn" class="btn-secondary">Сбросить к шаблону</button>
               <button type="button" id="publish-btn-bottom" class="btn-primary">Сохранить и опубликовать</button>
@@ -493,6 +522,6 @@
       </section>
     </main>
 
-    <script src="./admin.js?v=cb918153"></script>
+    <script src="./admin.js?v=96ed4485"></script>
   </body>
 </html>

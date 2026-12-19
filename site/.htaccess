@@ -5,6 +5,10 @@ DirectorySlash Off
   <FilesMatch "\.(html|htm|json)$">
     Header set Cache-Control "public, max-age=0, must-revalidate"
   </FilesMatch>
+  <Files "robots.txt">
+    Header set Content-Type "text/plain; charset=utf-8"
+    Header set Cache-Control "public, max-age=300, must-revalidate"
+  </Files>
 </IfModule>
 
 <IfModule mod_rewrite.c>

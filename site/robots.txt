@@ -1,0 +1,82 @@
+# robots.txt для Автоцентра «РиаПром» (https://riaprom.ru)
+# Разрешаем индексацию публичных страниц, стилей, скриптов и медиафайлов
+User-agent: *
+Allow: /
+Allow: /*.css
+Allow: /*.js
+Allow: /*.webp
+Allow: /*.jpg
+Allow: /*.jpeg
+Allow: /*.png
+Allow: /*.svg
+Allow: /*.woff2
+Allow: /*.mp4
+Allow: /uploads/
+Allow: /insta/
+Disallow: /api/
+Disallow: /data/
+Disallow: /admin/
+Disallow: /cgi-bin/
+Disallow: /index.php
+Disallow: /*?*
+Disallow: /*.json$
+
+# Яндекс: очистка рекламных и трекинговых GET-параметров
+User-agent: Yandex
+Allow: /
+Allow: /*.css
+Allow: /*.js
+Allow: /*.webp
+Allow: /*.jpg
+Allow: /*.jpeg
+Allow: /*.png
+Allow: /*.svg
+Allow: /*.woff2
+Allow: /*.mp4
+Allow: /uploads/
+Allow: /insta/
+Disallow: /api/
+Disallow: /data/
+Disallow: /admin/
+Disallow: /cgi-bin/
+Disallow: /index.php
+Disallow: /*?*
+Disallow: /*.json$
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&ysclid&gclid&fbclid&_openstat&etext&ref&from /
+
+# Google: полный рендеринг страниц и запрет служебных разделов
+User-agent: Googlebot
+Allow: /
+Allow: /*.css
+Allow: /*.js
+Allow: /*.webp
+Allow: /*.jpg
+Allow: /*.jpeg
+Allow: /*.png
+Allow: /*.svg
+Allow: /*.woff2
+Allow: /*.mp4
+Allow: /uploads/
+Allow: /insta/
+Disallow: /api/
+Disallow: /data/
+Disallow: /admin/
+Disallow: /cgi-bin/
+Disallow: /index.php
+Disallow: /*?*
+Disallow: /*.json$
+
+# Ограничение нагрузки от SEO-парсеров
+User-agent: AhrefsBot
+Crawl-delay: 10
+
+User-agent: SemrushBot
+Crawl-delay: 10
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+Sitemap: https://riaprom.ru/sitemap.xml
