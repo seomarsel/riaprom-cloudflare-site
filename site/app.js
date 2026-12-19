@@ -378,9 +378,69 @@
     });
   }
 
+  function upgradeSeoMainMenuJs(navItems, customPages) {
+    const sysSlug = resolveSystemsSlugJs(customPages);
+    const sysHref = sysSlug + '/';
+    let next = navItems.filter((item) => {
+      if (item && item.id === 'nav-1' && /^главная$/i.test(String(item.label || '').trim())) {
+        const h = String(item.href || '').trim();
+        if (!h || h === '#top' || h === '/' || h === './' || h === 'index.html') return false;
+      }
+      return true;
+    });
+    next = next.map((item) => (
+      item && item.id === 'nav-3' && String(item.label || '').trim() === 'АКЦИИ!'
+        ? { ...item, label: 'Акции' }
+        : item
+    ));
+    const hasLegacyAdv = next.some((item) => item && item.id === 'nav-6' && Array.isArray(item.subItems) && item.subItems.some((s) => s && (s.id === 'ns-8' || s.id === 'ns-9' || s.id === 'ns-adv')));
+    const hasAbout = next.some((item) => item && item.id === 'nav-7');
+    if (hasLegacyAdv && hasAbout) {
+      next = next
+        .filter((item) => !item || item.id !== 'nav-6')
+        .map((item) => {
+          if (!item || item.id !== 'nav-7') return item;
+          const legacySubIds = { 'ns-10': 1, 'ns-11': 1, 'ns-12': 1 };
+          const subs = Array.isArray(item.subItems) ? item.subItems : [];
+          if (subs.every((s) => s && legacySubIds[s.id])) {
+            return {
+              ...item,
+              href: 'o-nas/',
+              subItems: [
+                { id: 'ns-adv', label: 'Преимущества', href: 'preimuschestva/' },
+                { id: 'ns-7', label: 'Гарантия на работы', href: 'garantiya/' }
+              ]
+            };
+          }
+          return item;
+        });
+    }
+    next = next.map((item) => {
+      if (!item || item.id !== 'nav-2') return item;
+      let subs = Array.isArray(item.subItems) ? item.subItems.slice() : [];
+      subs = subs.filter((s) => !(s && s.id === 'ns-all' && s.href === 'uslugi/'));
+      const isCatMenu = subs.some((s) => s && /^ns-cat-/.test(s.id || ''));
+      const hasSys = subs.some((s) => s && (s.id === 'ns-sys' || s.href === sysHref));
+      if (isCatMenu && !hasSys) {
+        subs = [{ id: 'ns-sys', label: 'Системы автомобиля', href: sysHref }, ...subs];
+      }
+      subs = subs.map((sub) => {
+        if (!sub || !/^ns-cat-/.test(sub.id || '') || !Array.isArray(sub.subItems)) return sub;
+        const allAuto = sub.subItems.length > 0 && sub.subItems.every((c) => c && /^ns-svc-/.test(c.id || ''));
+        if (allAuto && sub.subItems.length > 5) {
+          return { ...sub, subItems: sub.subItems.slice(0, 5) };
+        }
+        return sub;
+      });
+      return { ...item, subItems: subs };
+    });
+    return next;
+  }
+
   function renderMainMenu(navItems, categories, customPages) {
     const ul = document.getElementById('main-menu');
     if (!ul || !Array.isArray(navItems) || !navItems.length) return;
+    const cleanedItems = upgradeSeoMainMenuJs(navItems, customPages);
     const nav = $('#nav');
     const burgerEl = $('#burger');
     const closeNavMenu = () => {
@@ -390,17 +450,32 @@
     };
     ul.replaceChildren();
 
-    navItems.forEach((item) => {
+    cleanedItems.forEach((item) => {
       if (!item || !item.label) return;
       const li = document.createElement('li');
+      const rawTop = safeHref(item.href, '#top');
+      const resTop = resolveHref(rawTop, '#top');
+      const isPromo = item.id === 'nav-3' || /^(?:\/|\.\.\/)*aktsii\/?(?:#.*)?$/i.test(rawTop);
       const subs = Array.isArray(item.subItems) ? item.subItems.filter((s) => s && s.label) : [];
       if (subs.length > 0) {
         li.className = 'has-sub';
+        const rowTop = document.createElement('div');
+        rowTop.className = 'nav-row';
+        const topA = document.createElement('a');
+        topA.href = resTop;
+        applyLinkDataset(topA, rawTop, resTop);
+        if (isPromo) topA.className = 'nav-promo';
+        topA.textContent = item.label;
+        topA.addEventListener('click', () => {
+          closeNavMenu();
+        });
+
         const btn = document.createElement('button');
         btn.type = 'button';
+        btn.className = 'nav-tog';
         btn.setAttribute('aria-haspopup', 'true');
         btn.setAttribute('aria-expanded', 'false');
-        btn.appendChild(document.createTextNode(item.label + ' '));
+        btn.setAttribute('aria-label', 'Открыть подменю ' + item.label);
 
         const chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         chev.setAttribute('class', 'chev');
@@ -412,6 +487,7 @@
         p.setAttribute('stroke-width', '1.8');
         chev.appendChild(p);
         btn.appendChild(chev);
+        rowTop.append(topA, btn);
 
         const hasNested = subs.some(
           (s) => Array.isArray(s.subItems) && s.subItems.some((c) => c && c.label)
@@ -483,6 +559,11 @@
 
             const lvl3 = document.createElement('ul');
             lvl3.className = 'sub-lvl3';
+            const hdrLi = document.createElement('li');
+            hdrLi.className = 'sub-lvl3-t';
+            hdrLi.setAttribute('aria-hidden', 'true');
+            hdrLi.textContent = 'Популярные услуги';
+            lvl3.appendChild(hdrLi);
             children.forEach((child) => {
               const cLi = document.createElement('li');
               const cA = document.createElement('a');
@@ -501,7 +582,7 @@
             row.append(sA, tog);
             sLi.append(row, lvl3);
           } else {
-            if (sub.id === 'ns-all') sLi.className = 'sub-all';
+            if (sub.id === 'ns-all' || sub.id === 'ns-sys') sLi.className = 'sub-all';
             sA.textContent = sub.label;
             sLi.appendChild(sA);
           }
@@ -509,25 +590,25 @@
         });
 
         btn.addEventListener('click', (e) => {
+          e.preventDefault();
           e.stopPropagation();
           const open = li.classList.toggle('open');
           btn.setAttribute('aria-expanded', String(open));
           $$('.has-sub', ul).forEach((other) => {
             if (other !== li) {
               other.classList.remove('open');
-              const ob = $('button', other);
+              const ob = $('.nav-tog', other) || $('button', other);
               if (ob) ob.setAttribute('aria-expanded', 'false');
             }
           });
         });
 
-        li.append(btn, subUl);
+        li.append(rowTop, subUl);
       } else {
         const a = document.createElement('a');
-        const rawTop = safeHref(item.href, '#top');
-        const resTop = resolveHref(rawTop, '#top');
         a.href = resTop;
         applyLinkDataset(a, rawTop, resTop);
+        if (isPromo) a.className = 'nav-promo';
         a.textContent = item.label;
         a.addEventListener('click', () => {
           closeNavMenu();
@@ -1438,7 +1519,7 @@
     $$('.has-sub').forEach((li) => {
       if (li !== except) {
         li.classList.remove('open');
-        const btn = $('button', li);
+        const btn = $('.nav-tog', li) || $('button', li);
         if (btn) btn.setAttribute('aria-expanded', 'false');
       }
     });
@@ -1451,9 +1532,10 @@
     }
   };
   $$('.has-sub').forEach((li) => {
-    const b = $('button', li);
+    const b = $('.nav-tog', li) || $('button', li);
     if (!b) return;
     b.addEventListener('click', (e) => {
+      e.preventDefault();
       e.stopPropagation();
       const open = li.classList.toggle('open');
       b.setAttribute('aria-expanded', String(open));
