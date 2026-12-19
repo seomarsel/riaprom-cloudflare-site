@@ -1144,10 +1144,31 @@
     const titlesBox = document.getElementById('hero-titles');
     if (titlesBox && finalLines.length) {
       titlesBox.replaceChildren();
+      const resolveLineHrefJs = (txt) => {
+        const n = String(txt || '').toLowerCase().trim();
+        if (Array.isArray(data.priceCategories)) {
+          const hit = data.priceCategories.find((c) => {
+            const t = String((c && c.title) || '').toLowerCase();
+            const q = String((c && c.quickLabel) || '').toLowerCase();
+            return (t && (t.includes(n) || n.includes(t))) || (q && (q.includes(n) || n.includes(q)));
+          });
+          if (hit) {
+            const slug = resolveCatSlugJs(hit, data.customPages);
+            if (slug) return slug + '/';
+          }
+        }
+        if (/ходов/.test(n)) return 'remont-hodovoy-chasti/';
+        if (/двигат/.test(n)) return 'remont-dvigatelya/';
+        if (/техническ/.test(n)) return 'tehnicheskoe-obsluzhivanie/';
+        return '#prices';
+      };
       finalLines.forEach((line) => {
         const li = document.createElement('li');
         const a = document.createElement('a');
-        a.href = '#prices';
+        const rawL = resolveLineHrefJs(line);
+        const resL = resolveHref(rawL, '#prices');
+        a.href = resL;
+        applyLinkDataset(a, rawL, resL);
         a.textContent = line;
         li.appendChild(a);
         titlesBox.appendChild(li);
