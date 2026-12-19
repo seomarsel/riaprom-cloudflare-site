@@ -123,7 +123,7 @@ button{font-family:inherit;cursor:pointer}
 .rev:hover{background:#13774f;transform:translateY(-2px)}
 
 .card{flex:0 0 347px;width:347px}
-.card h2{font-size:23px;line-height:1.25;font-weight:700;margin:0 0 28px}
+.card .card-title{font-size:23px;line-height:1.25;font-weight:700;margin:0 0 28px}
 .field{position:relative}
 .field input{width:100%;height:60px;border:2px solid transparent;border-radius:999px;background:#fff;color:#222;font:500 16px Montserrat,Arial,sans-serif;text-align:center;padding:0 20px;outline:none;transition:border-color .2s,box-shadow .2s}
 .field input::placeholder{color:#6b6b6b}
@@ -142,13 +142,14 @@ button{font-family:inherit;cursor:pointer}
 .card.sent form{display:none}
 .card.sent .ok{display:block}
 .card.sent h2{display:none}
+.card.sent .card-title{display:none}
 
 /* ---------- modal ---------- */
 .modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(3,12,22,.7);padding:16px;backdrop-filter:blur(3px)}
 .modal.show{display:flex;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
 .box{background:#fff;color:var(--ink);border-radius:18px;width:100%;max-width:440px;padding:28px;position:relative;max-height:90vh;overflow:auto}
-.box h3{margin:0 0 6px;font-size:22px}
+.box .box-title{margin:0 0 6px;font-size:22px;font-weight:700}
 .box p{margin:0 0 16px;color:#5b6670;font-size:14px}
 .x{position:absolute;right:10px;top:8px;width:36px;height:36px;border:0;background:none;font-size:28px;line-height:1;color:#666}
 .x:hover{color:var(--red)}
@@ -272,7 +273,7 @@ button{font-family:inherit;cursor:pointer}
 .pnote a{font-weight:600;white-space:nowrap}
 .pnote a:hover{color:var(--red)}
 .acc{border-radius:16px;overflow:hidden;box-shadow:0 6px 22px rgba(7,38,61,.16);margin-bottom:16px;background:var(--bg)}
-.acc h3{margin:0}
+.acc .acc-head{margin:0}
 .acc-h{width:100%;display:flex;align-items:center;gap:14px;background:var(--navy);color:#fff;border:0;padding:0 24px;min-height:64px;font-size:21px;font-weight:500;text-align:left;position:relative;transition:background .2s}
 .acc-h:hover{background:#0c3556}
 .acc-h::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .3s}
@@ -451,7 +452,7 @@ button{font-family:inherit;cursor:pointer}
 
 /* ---------- footer ---------- */
 .foot{background:var(--navy);color:#fff;padding:56px 0 26px;scroll-margin-top:110px}
-.foot h2{font-size:clamp(24px,3.6vw,38px);font-weight:500;margin:0 0 30px;line-height:1.2}
+.foot .f-title{font-size:clamp(24px,3.6vw,38px);font-weight:500;margin:0 0 30px;line-height:1.2}
 .f-top{display:grid;grid-template-columns:1.4fr 1fr .8fr;gap:30px;align-items:start;margin-bottom:48px}
 .f-addr{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px}
 .f-addr svg{width:16px;height:22px;flex-none;stroke:var(--red);fill:none;stroke-width:1.5}
@@ -466,9 +467,9 @@ button{font-family:inherit;cursor:pointer}
 .f-ico svg{width:100%;height:100%;display:block}
 .f-msg span{font-size:14px;font-weight:600}
 .f-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:34px}
-.f-cols h3{font-size:15px;font-weight:700;text-transform:uppercase;margin:0 0 18px;letter-spacing:.2px}
-.f-cols h3 a{color:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;text-transform:inherit;line-height:inherit}
-.f-cols h3 a:hover{color:#ff8080;text-decoration:underline}
+.f-cols .f-col-t{font-size:15px;font-weight:700;text-transform:uppercase;margin:0 0 18px;letter-spacing:.2px}
+.f-cols .f-col-t a{color:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;text-transform:inherit;line-height:inherit}
+.f-cols .f-col-t a:hover{color:#ff8080;text-decoration:underline}
 .f-cols ul{list-style:none;margin:0;padding:0}
 .f-cols li{margin:0 0 9px}
 .f-cols a,.flink{color:#d5dee7;font-size:14px;line-height:1.35;background:none;border:0;padding:0;text-align:left;transition:color .15s}

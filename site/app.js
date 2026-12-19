@@ -608,7 +608,8 @@
       article.id = 'p' + idx;
       article.setAttribute('data-base', '1');
 
-      const h3 = document.createElement('h3');
+      const accHead = document.createElement('div');
+      accHead.className = 'acc-head';
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'acc-h';
@@ -635,7 +636,7 @@
       chev.appendChild(p);
 
       btn.append(spanT, spanCnt, chev);
-      h3.appendChild(btn);
+      accHead.appendChild(btn);
 
       const body = document.createElement('div');
       body.className = 'acc-b';
@@ -670,7 +671,7 @@
       }
 
       body.appendChild(inner);
-      article.append(h3, body);
+      article.append(accHead, body);
       accBox.appendChild(article);
     });
   }
@@ -1263,7 +1264,8 @@
         const sysSlug = resolveSystemsSlugJs(data.customPages);
         data.footerColumns.forEach((col) => {
           const wrap = document.createElement('div');
-          const h3 = document.createElement('h3');
+          const colHead = document.createElement('div');
+          colHead.className = 'f-col-t';
           const colTitle = col.title || '';
           const isSystemsCol = col.id === 'fc-2' || colTitle.trim().toLowerCase() === 'системы автомобиля';
           if (isSystemsCol && canLinkSystems && sysSlug) {
@@ -1271,9 +1273,9 @@
             hA.href = (ROOT_PREFIX || '') + sysSlug + '/';
             hA.dataset.pageSlug = sysSlug;
             hA.textContent = colTitle;
-            h3.appendChild(hA);
+            colHead.appendChild(hA);
           } else {
-            h3.textContent = colTitle;
+            colHead.textContent = colTitle;
           }
           const ul = document.createElement('ul');
           const links = Array.isArray(col.links) ? col.links : [];
@@ -1308,7 +1310,7 @@
             }
             ul.appendChild(li);
           });
-          wrap.append(h3, ul);
+          wrap.append(colHead, ul);
           fcols.appendChild(wrap);
         });
       }
@@ -1680,7 +1682,8 @@
           fail(cf, cm, res.error || 'Не удалось отправить заявку.');
           return;
         }
-        const h = document.createElement('h3');
+        const h = document.createElement('div');
+        h.className = 'box-title';
         h.textContent = 'Заявка принята';
         const p = document.createElement('p');
         p.textContent = 'Услуга: ' + svc + '. Позвоним на ' + cp.value + ' и назовём стоимость.';
@@ -2213,15 +2216,15 @@
         body.className = 'rv-body';
         const top = document.createElement('div');
         top.className = 'rv-top';
-        const h3 = document.createElement('h3');
-        h3.className = 'rv-name';
-        h3.textContent = r.name || '';
+        const nameEl = document.createElement('p');
+        nameEl.className = 'rv-name';
+        nameEl.textContent = r.name || '';
         const stars = document.createElement('div');
         stars.className = 'rv-stars';
         stars.setAttribute('role', 'img');
         stars.setAttribute('aria-label', 'Оценка 5 из 5');
         for (let s = 0; s < 5; s++) stars.appendChild(createStarSvg());
-        top.append(h3, stars);
+        top.append(nameEl, stars);
 
         const carP = document.createElement('p');
         carP.className = 'rv-car';
