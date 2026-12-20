@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Админ-панель — Управление сайтом</title>
-    <link rel="stylesheet" href="./admin.css?v=7625f5d5" />
+    <link rel="stylesheet" href="./admin.css?v=515b1bd4" />
   </head>
   <body>
     <header class="admin-header">
@@ -97,7 +97,7 @@
                 <span id="nav-pages-count" class="nav-count">0</span>
               </button>
               <button type="button" class="nav-btn" data-sec="footer">6) Футер</button>
-              <button type="button" class="nav-btn" data-sec="seo">7) SEO (robots / sitemap)</button>
+              <button type="button" class="nav-btn" data-sec="seo">7) SEO и Метрика</button>
             </nav>
           </aside>
 
@@ -485,11 +485,43 @@
               </div>
             </div>
 
-            <!-- 7) SEO (robots / sitemap) -->
+            <!-- 7) SEO и Метрика -->
             <div class="sec-pane" data-pane="seo" hidden>
               <div class="pane-head">
-                <h2>7) SEO (robots.txt и sitemap.xml)</h2>
-                <p>Управление индексацией сайта поисковыми системами Яндекс и Google и автоматическая карта сайта.</p>
+                <h2>7) SEO (robots.txt, sitemap.xml и Метрика)</h2>
+                <p>Счётчик Яндекс.Метрики на все страницы сайта, управление индексацией Яндекс и Google и автоматическая карта сайта.</p>
+              </div>
+              <div class="subblock" style="margin-bottom:16px">
+                <div class="subblock-head">
+                  <h3>Счётчик Яндекс.Метрики (на всех страницах)</h3>
+                  <button type="button" id="clear-metrika-btn" class="btn-secondary btn-sm">Отключить</button>
+                </div>
+                <div class="grid-2">
+                  <label class="field">
+                    <span>Номер счётчика Яндекс.Метрики</span>
+                    <input type="text" id="ed-metrikaId" inputmode="numeric" placeholder="Например: 98765432" />
+                  </label>
+                  <label class="field">
+                    <span>Google Analytics 4 (необязательно)</span>
+                    <input type="text" id="ed-gaMeasurementId" placeholder="G-XXXXXXXXXX" />
+                  </label>
+                </div>
+                <label class="field" style="margin-top:10px">
+                  <span>Вставьте готовый код Яндекс.Метрики (авторазбор)</span>
+                  <textarea id="ed-metrikaPaste" class="mono-textarea" rows="4" spellcheck="false" placeholder="<!-- Yandex.Metrika counter --> ym(98765432, &quot;init&quot;, { ... });"></textarea>
+                </label>
+                <div class="seo-stats" id="metrika-paste-msg" hidden></div>
+                <div class="ym-opts">
+                  <label class="ym-opt"><input type="checkbox" id="ed-ym-webvisor" checked /><span>Вебвизор</span></label>
+                  <label class="ym-opt"><input type="checkbox" id="ed-ym-clickmap" checked /><span>Карта кликов</span></label>
+                  <label class="ym-opt"><input type="checkbox" id="ed-ym-trackLinks" checked /><span>Ссылки</span></label>
+                  <label class="ym-opt"><input type="checkbox" id="ed-ym-accurateTrackBounce" checked /><span>Точные отказы</span></label>
+                </div>
+                <div class="seo-stats" id="metrika-stats">Счётчик отключён</div>
+                <label class="field" style="margin-top:10px" id="metrika-preview-wrap" hidden>
+                  <span>Предпросмотр безопасного кода на всех страницах</span>
+                  <textarea id="ed-metrikaPreview" class="mono-textarea" rows="8" readonly spellcheck="false"></textarea>
+                </label>
               </div>
               <div class="subblock">
                 <div class="subblock-head">
@@ -534,6 +566,6 @@
       </section>
     </main>
 
-    <script src="./admin.js?v=28f9b8a1"></script>
+    <script src="./admin.js?v=0426c439"></script>
   </body>
 </html>

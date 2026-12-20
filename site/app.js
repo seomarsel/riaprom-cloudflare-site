@@ -1145,6 +1145,45 @@
       renderMainMenu(data.navItems, data.priceCategories, data.customPages);
     }
 
+    const ymRawId = typeof data.metrikaId === 'string' || typeof data.metrikaId === 'number'
+      ? String(data.metrikaId).trim()
+      : '';
+    if (/^\d{4,12}$/.test(ymRawId) && window.__ymLoadedId !== ymRawId && !document.querySelector('script[data-ym-id="' + ymRawId + '"]')) {
+      window.__ymLoadedId = ymRawId;
+      const ymOpts = data.metrikaOptions && typeof data.metrikaOptions === 'object' ? data.metrikaOptions : {};
+      const ymInit = {
+        clickmap: ymOpts.clickmap !== false,
+        trackLinks: ymOpts.trackLinks !== false,
+        accurateTrackBounce: ymOpts.accurateTrackBounce !== false,
+        webvisor: ymOpts.webvisor !== false,
+      };
+      if (typeof window.ym !== 'function') {
+        const ymFn = function () { (ymFn.a = ymFn.a || []).push(arguments); };
+        ymFn.l = 1 * new Date();
+        window.ym = ymFn;
+      }
+      const ymScript = document.createElement('script');
+      ymScript.async = true;
+      ymScript.src = 'https://mc.yandex.ru/metrika/tag.js';
+      ymScript.setAttribute('data-ym-id', ymRawId);
+      document.head.appendChild(ymScript);
+      window.ym(Number(ymRawId), 'init', ymInit);
+    }
+
+    const gaRawId = typeof data.gaMeasurementId === 'string' ? data.gaMeasurementId.trim().toUpperCase() : '';
+    if (/^G-[A-Z0-9]{6,16}$/.test(gaRawId) && window.__gaLoadedId !== gaRawId && !document.querySelector('script[data-ga-id="' + gaRawId + '"]')) {
+      window.__gaLoadedId = gaRawId;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', gaRawId);
+      const gaScript = document.createElement('script');
+      gaScript.async = true;
+      gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gaRawId);
+      gaScript.setAttribute('data-ga-id', gaRawId);
+      document.head.appendChild(gaScript);
+    }
+
     const lines = Array.isArray(data.heroLines)
       ? data.heroLines.map((x) => String(x || '').trim()).filter(Boolean)
       : [];

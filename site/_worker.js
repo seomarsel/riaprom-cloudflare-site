@@ -119,6 +119,64 @@ function injectDynamicCanonical(html, finalHref) {
   return html.replace(/<\/head>/i, tag + '\n</head>');
 }
 
+function injectDynamicAnalytics(html, liveContent) {
+  let next = String(html || '');
+  next = next.replace(/<!--\s*ym-metrika-head-start\s*-->[\s\S]*?<!--\s*ym-metrika-head-end\s*-->\n?/gi, '');
+  next = next.replace(/<!--\s*ym-metrika-body-start\s*-->[\s\S]*?<!--\s*ym-metrika-body-end\s*-->\n?/gi, '');
+  next = next.replace(/<!--\s*ga4-head-start\s*-->[\s\S]*?<!--\s*ga4-head-end\s*-->\n?/gi, '');
+  if (!liveContent || typeof liveContent !== 'object') return next;
+
+  const headParts = [];
+  let bodyPart = '';
+
+  const ymRaw = typeof liveContent.metrikaId === 'string' || typeof liveContent.metrikaId === 'number'
+    ? String(liveContent.metrikaId).trim()
+    : '';
+  if (/^\d{4,12}$/.test(ymRaw)) {
+    const o = liveContent.metrikaOptions && typeof liveContent.metrikaOptions === 'object' ? liveContent.metrikaOptions : {};
+    const initJson = JSON.stringify({
+      clickmap: o.clickmap !== false,
+      trackLinks: o.trackLinks !== false,
+      accurateTrackBounce: o.accurateTrackBounce !== false,
+      webvisor: o.webvisor !== false
+    });
+    headParts.push(
+      '<!-- ym-metrika-head-start -->\n' +
+      '<script type="text/javascript" data-ym-id="' + ymRaw + '">\n' +
+      '(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};\n' +
+      'm[i].l=1*new Date();\n' +
+      'for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}\n' +
+      'k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})\n' +
+      '(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");\n' +
+      'ym(' + ymRaw + ', "init", ' + initJson + ');\n' +
+      '</' + 'script>\n' +
+      '<!-- ym-metrika-head-end -->'
+    );
+    bodyPart =
+      '<!-- ym-metrika-body-start -->\n' +
+      '<noscript><div><img src="https://mc.yandex.ru/watch/' + ymRaw + '" style="position:absolute; left:-9999px;" alt="" /></div></noscript>\n' +
+      '<!-- ym-metrika-body-end -->';
+  }
+
+  const gaRaw = typeof liveContent.gaMeasurementId === 'string' ? liveContent.gaMeasurementId.trim().toUpperCase() : '';
+  if (/^G-[A-Z0-9]{6,16}$/.test(gaRaw)) {
+    headParts.push(
+      '<!-- ga4-head-start -->\n' +
+      '<script async src="https://www.googletagmanager.com/gtag/js?id=' + gaRaw + '" data-ga-id="' + gaRaw + '"></' + 'script>\n' +
+      '<script>\nwindow.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag("js", new Date());\ngtag("config", "' + gaRaw + '");\n</' + 'script>\n' +
+      '<!-- ga4-head-end -->'
+    );
+  }
+
+  if (headParts.length) {
+    next = next.replace(/<\/head>/i, headParts.join('\n') + '\n</head>');
+  }
+  if (bodyPart) {
+    next = next.replace(/<\/body>/i, bodyPart + '\n</body>');
+  }
+  return next;
+}
+
 function escapeXmlWorker(raw) {
   return String(raw)
     .replace(/&/g, '&amp;')
@@ -484,12 +542,14 @@ export default {
         ? '/'
         : (cleanPath.replace(/\.html$/i, '') + '/');
 
+      let liveContentRef = null;
       try {
         const dataReq = new Request(new URL('/data/content.json', url.origin).toString());
         const dataRes = await env.ASSETS.fetch(dataReq);
         if (dataRes && dataRes.ok) {
           const liveContent = await dataRes.json();
           if (liveContent && typeof liveContent === 'object') {
+            liveContentRef = liveContent;
             if (cleanPath === '/' || cleanPath === '/index.html') {
               overrideCanonical = typeof liveContent.seoCanonical === 'string' ? liveContent.seoCanonical : '';
               fallbackCanonical = '/';
@@ -519,7 +579,10 @@ export default {
       const resolved = resolveWorkerCanonicalHref(overrideCanonical, fallbackCanonical);
       const finalHref = resolved.startsWith('/') ? (url.origin + resolved) : resolved;
       const htmlText = await assetRes.text();
-      const updatedHtml = injectDynamicCanonical(htmlText, finalHref);
+      let updatedHtml = injectDynamicCanonical(htmlText, finalHref);
+      if (liveContentRef) {
+        updatedHtml = injectDynamicAnalytics(updatedHtml, liveContentRef);
+      }
       const nextHeaders = new Headers(assetRes.headers);
       nextHeaders.delete('content-length');
       nextHeaders.delete('content-encoding');

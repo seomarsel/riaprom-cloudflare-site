@@ -5950,5 +5950,13 @@
   "footerNote": "© 2026 Автоцентр РиаПром. Все права защищены.",
   "seoCanonical": "",
   "robotsTxt": "# robots.txt для Автоцентра «РиаПром» (https://riaprom.ru)\n# Разрешаем индексацию публичных страниц, стилей, скриптов и медиафайлов\nUser-agent: *\nAllow: /\nAllow: /*.css\nAllow: /*.js\nAllow: /*.webp\nAllow: /*.jpg\nAllow: /*.jpeg\nAllow: /*.png\nAllow: /*.svg\nAllow: /*.woff2\nAllow: /*.mp4\nAllow: /uploads/\nAllow: /insta/\nDisallow: /api/\nDisallow: /data/\nDisallow: /admin/\nDisallow: /cgi-bin/\nDisallow: /index.php\nDisallow: /*?*\nDisallow: /*.json$\n\n# Яндекс: очистка рекламных и трекинговых GET-параметров\nUser-agent: Yandex\nAllow: /\nAllow: /*.css\nAllow: /*.js\nAllow: /*.webp\nAllow: /*.jpg\nAllow: /*.jpeg\nAllow: /*.png\nAllow: /*.svg\nAllow: /*.woff2\nAllow: /*.mp4\nAllow: /uploads/\nAllow: /insta/\nDisallow: /api/\nDisallow: /data/\nDisallow: /admin/\nDisallow: /cgi-bin/\nDisallow: /index.php\nDisallow: /*?*\nDisallow: /*.json$\nClean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&ysclid&gclid&fbclid&_openstat&etext&ref&from /\n\n# Google: полный рендеринг страниц и запрет служебных разделов\nUser-agent: Googlebot\nAllow: /\nAllow: /*.css\nAllow: /*.js\nAllow: /*.webp\nAllow: /*.jpg\nAllow: /*.jpeg\nAllow: /*.png\nAllow: /*.svg\nAllow: /*.woff2\nAllow: /*.mp4\nAllow: /uploads/\nAllow: /insta/\nDisallow: /api/\nDisallow: /data/\nDisallow: /admin/\nDisallow: /cgi-bin/\nDisallow: /index.php\nDisallow: /*?*\nDisallow: /*.json$\n\n# Ограничение нагрузки от SEO-парсеров\nUser-agent: AhrefsBot\nCrawl-delay: 10\n\nUser-agent: SemrushBot\nCrawl-delay: 10\n\nUser-agent: MJ12bot\nDisallow: /\n\nUser-agent: DotBot\nDisallow: /\n\nSitemap: https://riaprom.ru/sitemap.xml\n",
+  "metrikaId": "",
+  "metrikaOptions": {
+    "clickmap": true,
+    "trackLinks": true,
+    "accurateTrackBounce": true,
+    "webvisor": true
+  },
+  "gaMeasurementId": "",
   "updatedAt": "2026-12-15T18:36:19.398Z"
 }
