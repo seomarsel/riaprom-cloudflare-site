@@ -820,34 +820,6 @@ h3 {
   color: #047857;
 }
 
-.ym-opts {
-  margin-top: 10px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 8px;
-}
-
-.ym-opt {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #ffffff;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: #1e293b;
-  cursor: pointer;
-}
-
-.ym-opt input[type="checkbox"] {
-  width: 15px;
-  height: 15px;
-  accent-color: #c2410c;
-  margin: 0;
-}
-
 .seo-hint-box {
   margin-top: 16px;
   padding: 14px 16px;

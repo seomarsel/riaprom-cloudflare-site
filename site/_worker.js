@@ -126,55 +126,13 @@ function injectDynamicAnalytics(html, liveContent) {
   next = next.replace(/<!--\s*ga4-head-start\s*-->[\s\S]*?<!--\s*ga4-head-end\s*-->\n?/gi, '');
   if (!liveContent || typeof liveContent !== 'object') return next;
 
-  const headParts = [];
-  let bodyPart = '';
-
-  const ymRaw = typeof liveContent.metrikaId === 'string' || typeof liveContent.metrikaId === 'number'
-    ? String(liveContent.metrikaId).trim()
+  const rawCode = typeof liveContent.metrikaCode === 'string'
+    ? liveContent.metrikaCode.replace(/\r\n?/g, '\n').trim()
     : '';
-  if (/^\d{4,12}$/.test(ymRaw)) {
-    const o = liveContent.metrikaOptions && typeof liveContent.metrikaOptions === 'object' ? liveContent.metrikaOptions : {};
-    const initJson = JSON.stringify({
-      clickmap: o.clickmap !== false,
-      trackLinks: o.trackLinks !== false,
-      accurateTrackBounce: o.accurateTrackBounce !== false,
-      webvisor: o.webvisor !== false
-    });
-    headParts.push(
-      '<!-- ym-metrika-head-start -->\n' +
-      '<script type="text/javascript" data-ym-id="' + ymRaw + '">\n' +
-      '(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};\n' +
-      'm[i].l=1*new Date();\n' +
-      'for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}\n' +
-      'k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})\n' +
-      '(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");\n' +
-      'ym(' + ymRaw + ', "init", ' + initJson + ');\n' +
-      '</' + 'script>\n' +
-      '<!-- ym-metrika-head-end -->'
-    );
-    bodyPart =
-      '<!-- ym-metrika-body-start -->\n' +
-      '<noscript><div><img src="https://mc.yandex.ru/watch/' + ymRaw + '" style="position:absolute; left:-9999px;" alt="" /></div></noscript>\n' +
-      '<!-- ym-metrika-body-end -->';
-  }
+  if (!rawCode) return next;
 
-  const gaRaw = typeof liveContent.gaMeasurementId === 'string' ? liveContent.gaMeasurementId.trim().toUpperCase() : '';
-  if (/^G-[A-Z0-9]{6,16}$/.test(gaRaw)) {
-    headParts.push(
-      '<!-- ga4-head-start -->\n' +
-      '<script async src="https://www.googletagmanager.com/gtag/js?id=' + gaRaw + '" data-ga-id="' + gaRaw + '"></' + 'script>\n' +
-      '<script>\nwindow.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag("js", new Date());\ngtag("config", "' + gaRaw + '");\n</' + 'script>\n' +
-      '<!-- ga4-head-end -->'
-    );
-  }
-
-  if (headParts.length) {
-    next = next.replace(/<\/head>/i, headParts.join('\n') + '\n</head>');
-  }
-  if (bodyPart) {
-    next = next.replace(/<\/body>/i, bodyPart + '\n</body>');
-  }
-  return next;
+  const bodyBlock = '<!-- ym-metrika-body-start -->\n' + rawCode + '\n<!-- ym-metrika-body-end -->\n';
+  return next.replace(/<\/body>/i, () => bodyBlock + '</body>');
 }
 
 function escapeXmlWorker(raw) {
