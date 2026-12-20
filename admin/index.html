@@ -30,7 +30,7 @@
         <form id="auth-form" class="form-grid">
           <label class="field">
             <span>Владелец GitHub (логин или организация)</span>
-            <input type="text" id="cfg-owner" required value="seomarsel" />
+            <input type="text" id="cfg-owner" required value="my-username" />
           </label>
           <label class="field">
             <span>Название репозитория</span>
@@ -488,8 +488,8 @@
             <!-- 7) SEO и Метрика -->
             <div class="sec-pane" data-pane="seo" hidden>
               <div class="pane-head">
-                <h2>7) SEO (robots.txt, sitemap.xml и Метрика)</h2>
-                <p>Произвольный HTML-код Яндекс.Метрики перед &lt;/body&gt; на всех страницах, управление индексацией Яндекс и Google и автоматическая карта сайта.</p>
+                <h2>7) SEO (robots.txt и Метрика)</h2>
+                <p>Произвольный HTML-код Яндекс.Метрики перед &lt;/body&gt; на всех страницах и управление индексацией Яндекс и Google. Карта сайта /sitemap.xml обновляется автоматически при добавлении или изменении страниц.</p>
               </div>
               <div class="subblock" style="border-top:0;padding-top:0;margin-top:0;margin-bottom:16px">
                 <div class="subblock-head">
@@ -513,17 +513,6 @@
                 </label>
                 <div class="seo-stats" id="robots-stats">0 строк · 0 байт</div>
               </div>
-              <div class="subblock" style="margin-top:16px">
-                <div class="subblock-head">
-                  <h3>Автоматическая карта сайта /sitemap.xml</h3>
-                  <a href="https://riaprom.ru/sitemap.xml" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-sm">Открыть sitemap.xml</a>
-                </div>
-                <label class="field">
-                  <span>Предпросмотр (обновляется автоматически при публикации)</span>
-                  <textarea id="ed-sitemapPreview" class="mono-textarea" rows="12" readonly spellcheck="false"></textarea>
-                </label>
-                <div class="seo-stats" id="sitemap-stats">0 URL</div>
-              </div>
               <div class="seo-hint-box">
                 <strong>Что уже настроено по умолчанию:</strong>
                 <ul>
@@ -531,7 +520,7 @@
                   <li>Разрешены CSS, JS, шрифты, <code>/uploads/</code> и <code>/insta/</code> для корректного рендеринга страниц и индексации медиа.</li>
                   <li>Добавлен <code>Clean-param</code> для Яндекса и лимит нагрузки для AhrefsBot / SemrushBot (MJ12bot и DotBot закрыты).</li>
                   <li>Legacy-ссылки <code>.html</code> намеренно не запрещены, чтобы поисковики корректно считали 301-редирект на URL со слешем <code>/</code>.</li>
-                  <li><code>/sitemap.xml</code> автоматически включает главную, опубликованные разделы и услуги с каноническими URL, <code>&lt;lastmod&gt;</code>, <code>&lt;priority&gt;</code> и изображениями галереи.</li>
+                  <li>Карта сайта <code>/sitemap.xml</code> обновляется автоматически при добавлении, изменении или снятии с публикации любых страниц и услуг — редактировать её вручную не нужно.</li>
                 </ul>
               </div>
             </div>
@@ -545,6 +534,6 @@
       </section>
     </main>
 
-    <script src="./admin.js?v=7b900b2c"></script>
+    <script src="./admin.js?v=72362f6d"></script>
   </body>
 </html>
