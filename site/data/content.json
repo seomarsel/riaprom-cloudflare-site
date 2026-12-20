@@ -3709,8 +3709,8 @@
     {
       "id": "page-uslugi",
       "slug": "uslugi",
-      "template": "catalog",
       "navLabel": "Услуги и цены",
+      "template": "catalog",
       "eyebrow": "Каталог услуг",
       "title": "Услуги и цены автосервиса «РиаПром»",
       "lead": "Полный прайс-лист на техническое обслуживание, диагностику и ремонт легковых автомобилей в Уфе — с честной сметой до начала работ.",
@@ -3778,8 +3778,8 @@
     {
       "id": "page-aktsii",
       "slug": "aktsii",
-      "template": "promos",
       "navLabel": "Акции и скидки",
+      "template": "promos",
       "eyebrow": "Спецпредложения",
       "title": "Акции и скидки автосервиса «РиаПром»",
       "lead": "Сезонные предложения и выгодные комплексы обслуживания для новых и постоянных клиентов в Уфе.",
@@ -3855,8 +3855,8 @@
     {
       "id": "page-raboty",
       "slug": "raboty",
-      "template": "works",
       "navLabel": "Выполненные работы",
+      "template": "works",
       "eyebrow": "Портфолио",
       "title": "Выполненные работы и фотосервис",
       "lead": "Реальные кейсы по ремонту двигателей, подвески, тормозных систем и электрики в цехах «РиаПром».",
@@ -3932,8 +3932,8 @@
     {
       "id": "page-otzyvy",
       "slug": "otzyvy",
-      "template": "reviews",
       "navLabel": "Отзывы",
+      "template": "reviews",
       "eyebrow": "Мнение клиентов",
       "title": "Отзывы автовладельцев об автоцентре «РиаПром»",
       "lead": "Высокие оценки на независимых площадках Яндекс Карты и 2ГИС — результат честной сметы и внимательного сервиса.",
@@ -4001,8 +4001,8 @@
     {
       "id": "page-preimuschestva",
       "slug": "preimuschestva",
-      "template": "warranty",
       "navLabel": "Преимущества",
+      "template": "warranty",
       "eyebrow": "Стандарты качества",
       "title": "Преимущества автоцентра «РиаПром»",
       "lead": "Сочетаем 30-летний практический опыт работы с современным диагностическим и слесарным оборудованием.",
@@ -4078,8 +4078,8 @@
     {
       "id": "page-garantiya",
       "slug": "garantiya",
-      "template": "warranty",
       "navLabel": "Гарантия на работы",
+      "template": "warranty",
       "eyebrow": "Защита клиента",
       "title": "Гарантия на работы и запчасти",
       "lead": "Несём документальную ответственность за качество выполненных операций и установленных комплектующих.",
@@ -4147,8 +4147,8 @@
     {
       "id": "page-onas",
       "slug": "o-nas",
-      "template": "about",
       "navLabel": "О компании",
+      "template": "about",
       "eyebrow": "О компании",
       "title": "Автосервис «РиаПром» в Уфе с 1996 года",
       "lead": "Ремонтируем автомобили так, как если бы делали для себя: честно, технологично и с уважением к вашему времени.",
@@ -4216,8 +4216,8 @@
     {
       "id": "page-kontakty",
       "slug": "kontakty",
-      "template": "contacts",
       "navLabel": "Контакты",
+      "template": "contacts",
       "eyebrow": "Контакты",
       "title": "Контакты и схема проезда автоцентра «РиаПром»",
       "lead": "Ждём вас ежедневно с 8:00 до 20:00 по адресу: г. Уфа, Заводская улица, 11. Удобный заезд и парковка у сервиса.",
@@ -4285,8 +4285,8 @@
     {
       "id": "page-politika",
       "slug": "politika",
-      "template": "article",
       "navLabel": "Политика конфиденциальности",
+      "template": "article",
       "eyebrow": "Документы",
       "title": "Политика конфиденциальности",
       "lead": "Порядок обработки и защиты персональных данных пользователей сайта автоцентра «РиаПром».",
@@ -4354,8 +4354,9 @@
     {
       "id": "page-cat-cat-0",
       "slug": "tehnicheskoe-obsluzhivanie",
-      "template": "category",
       "navLabel": "Техническое обслуживание",
+      "template": "category",
+      "categoryId": "cat-0",
       "eyebrow": "Раздел услуг автоцентра",
       "title": "Техническое обслуживание",
       "lead": "Плановое и сезонное ТО по регламенту автопроизводителя: замена масел, фильтров, свечей, ремней и цепи ГРМ, проверка рабочих узлов.",
@@ -4423,14 +4424,14 @@
       "seoTitle": "Техническое обслуживание в Уфе — цены от 200 ₽ | Автоцентр РиаПром",
       "seoDescription": "Техническое обслуживание автомобиля в Уфе в автоцентре «РиаПром»: замена фильтров, масла, ГРМ, свечей и жидкостей по выгодным ценам с гарантией.",
       "seoCanonical": "",
-      "published": true,
-      "categoryId": "cat-0"
+      "published": true
     },
     {
       "id": "page-cat-cat-1",
       "slug": "zamena-masla-i-zhidkostey",
-      "template": "category",
       "navLabel": "Замена масла и жидкостей",
+      "template": "category",
+      "categoryId": "cat-1",
       "eyebrow": "Раздел услуг автоцентра",
       "title": "Замена масла и жидкостей",
       "lead": "Аппаратная и классическая замена моторного масла ДВС, масла в АКПП, вариаторе и редукторе с подбором по допускам производителя.",
@@ -4498,14 +4499,14 @@
       "seoTitle": "Замена масла и жидкостей в Уфе — цены от 980 ₽ | Автоцентр РиаПром",
       "seoDescription": "Замена масла в двигателе, АКПП, вариаторе и редукторе в Уфе. Подбор жидкостей по допускам, быстрое обслуживание в автоцентре «РиаПром».",
       "seoCanonical": "",
-      "published": true,
-      "categoryId": "cat-1"
+      "published": true
     },
     {
       "id": "page-cat-cat-2",
       "slug": "diagnostika-avtomobilya",
-      "template": "category",
       "navLabel": "Диагностика автомобиля",
+      "template": "category",
+      "categoryId": "cat-2",
       "eyebrow": "Раздел услуг автоцентра",
       "title": "Диагностика автомобиля",
       "lead": "Комплексная компьютерная диагностика, проверка ходовой части, инжектора, топливной системы, АКБ и осмотр автомобиля перед покупкой.",
@@ -4573,14 +4574,14 @@
       "seoTitle": "Диагностика автомобиля в Уфе — цены от 500 ₽ | Автоцентр РиаПром",
       "seoDescription": "Диагностика автомобиля в Уфе в автоцентре «РиаПром»: компьютерная проверка, диагностика ходовой, инжектора, топливной системы и проверка перед покупкой.",
       "seoCanonical": "",
-      "published": true,
-      "categoryId": "cat-2"
+      "published": true
     },
     {
       "id": "page-cat-cat-3",
       "slug": "remont-hodovoy-chasti",
-      "template": "category",
       "navLabel": "Ремонт ходовой части",
+      "template": "category",
+      "categoryId": "cat-3",
       "eyebrow": "Раздел услуг автоцентра",
       "title": "Ремонт ходовой части",
       "lead": "Диагностика подвески, замена амортизаторов, пружин, рычагов, сайлентблоков, ступичных подшипников, стоек и втулок стабилизатора.",
@@ -4648,14 +4649,14 @@
       "seoTitle": "Ремонт ходовой части в Уфе — цены от 400 ₽ | Автоцентр РиаПром",
       "seoDescription": "Ремонт ходовой части в Уфе: диагностика подвески, замена амортизаторов, рычагов, сайлентблоков и подшипников в автоцентре «РиаПром».",
       "seoCanonical": "",
-      "published": true,
-      "categoryId": "cat-3"
+      "published": true
     },
     {
       "id": "page-cat-cat-4",
       "slug": "remont-tormoznoy-sistemy",
-      "template": "category",
       "navLabel": "Ремонт тормозной системы",
+      "template": "category",
+      "categoryId": "cat-4",
       "eyebrow": "Раздел услуг автоцентра",
       "title": "Ремонт тормозной системы",
       "lead": "Диагностика тормозов, замена колодок и дисков, ремонт и замена суппортов, замена шлангов, цилиндров, прокачка системы и ремонт ручника.",
@@ -4723,14 +4724,14 @@
       "seoTitle": "Ремонт тормозной системы в Уфе — цены от 300 ₽ | Автоцентр РиаПром",
       "seoDescription": "Ремонт тормозной системы в Уфе: замена колодок, дисков, переборка суппортов, прокачка тормозов и ремонт ручника в «РиаПром».",
       "seoCanonical": "",
-      "published": true,
-      "categoryId": "cat-4"
+      "published": true
     },
     {
       "id": "page-cat-cat-5",
       "slug": "remont-rulevogo-upravleniya",
-      "template": "category",
       "navLabel": "Ремонт рулевого управления",
+      "template": "category",
+      "categoryId": "cat-5",
       "eyebrow": "Раздел услуг автоцентра",
       "title": "Ремонт рулевого управления",
       "lead": "Замена рулевых тяг и наконечников, шаровых опор, насоса ГУР и замена жидкости гидроусилителя руля с гарантией точности управления.",
@@ -4798,14 +4799,14 @@
       "seoTitle": "Ремонт рулевого управления в Уфе — цены от 980 ₽ | Автоцентр РиаПром",
       "seoDescription": "Ремонт рулевого управления в Уфе: замена рулевых тяг, наконечников, шаровых опор, насоса и жидкости ГУР в автоцентре «РиаПром».",
       "seoCanonical": "",
-      "published": true,
-      "categoryId": "cat-5"
+      "published": true
     },
     {
       "id": "page-cat-cat-6",
       "slug": "shod-razval",
-      "template": "category",
       "navLabel": "Сход-развал",
+      "template": "category",
+      "categoryId": "cat-6",
       "eyebrow": "Раздел услуг автоцентра",
       "title": "Сход-развал",
       "lead": "Компьютерная регулировка развала и схождения передних, задних и всех четырёх колёс на современном 3D-стенде.",
@@ -4873,14 +4874,13 @@
       "seoTitle": "Сход-развал в Уфе — цены от 1 300 ₽ | Автоцентр РиаПром",
       "seoDescription": "Сход-развал в Уфе на компьютерном 3D-стенде в автоцентре «РиаПром». Регулировка передней, задней оси и всех колёс с гарантией точности.",
       "seoCanonical": "",
-      "published": true,
-      "categoryId": "cat-6"
+      "published": true
     },
     {
       "id": "page-sistemy-avtomobilya",
       "slug": "sistemy-avtomobilya",
-      "template": "systems",
       "navLabel": "Системы автомобиля",
+      "template": "systems",
       "eyebrow": "Комплексный ремонт систем",
       "title": "Системы автомобиля",
       "lead": "Диагностика, обслуживание и ремонт ключевых систем автомобиля в Уфе: охлаждение, топливная аппаратура, двигатель, трансмиссия, автоэлектрика, кондиционер и выхлоп.",
@@ -4985,8 +4985,9 @@
     {
       "id": "page-cat-cat-7",
       "slug": "remont-sistemy-ohlazhdeniya",
-      "template": "category",
       "navLabel": "Ремонт системы охлаждения",
+      "template": "category",
+      "categoryId": "cat-7",
       "eyebrow": "Раздел услуг автоцентра",
       "title": "Ремонт системы охлаждения",
       "lead": "Замена радиатора и теплообменника, термостата, патрубков, вентилятора охлаждения, а также промывка радиатора и всей системы охлаждения.",
@@ -5054,14 +5055,14 @@
       "seoTitle": "Ремонт системы охлаждения в Уфе — цены от 800 ₽ | Автоцентр РиаПром",
       "seoDescription": "Ремонт системы охлаждения автомобиля в Уфе: замена радиатора, термостата, теплообменника, патрубков и промывка системы в «РиаПром».",
       "seoCanonical": "",
-      "published": true,
-      "categoryId": "cat-7"
+      "published": true
     },
     {
       "id": "page-cat-cat-8",
       "slug": "remont-toplivnoy-sistemy",
-      "template": "category",
       "navLabel": "Ремонт топливной системы",
+      "template": "category",
+      "categoryId": "cat-8",
       "eyebrow": "Раздел услуг автоцентра",
       "title": "Ремонт топливной системы",
       "lead": "Замена бензонасоса и форсунок, промывка топливных форсунок, чистка дроссельной заслонки, замена топливной рампы и коллекторов.",
@@ -5129,14 +5130,14 @@
       "seoTitle": "Ремонт топливной системы в Уфе — цены от 1 000 ₽ | Автоцентр РиаПром",
       "seoDescription": "Ремонт топливной системы в Уфе: замена бензонасоса, промывка и замена форсунок, чистка дроссельной заслонки, замена коллекторов в «РиаПром».",
       "seoCanonical": "",
-      "published": true,
-      "categoryId": "cat-8"
+      "published": true
     },
     {
       "id": "page-cat-cat-9",
       "slug": "remont-dvigatelya",
-      "template": "category",
       "navLabel": "Ремонт двигателя",
+      "template": "category",
+      "categoryId": "cat-9",
       "eyebrow": "Раздел услуг автоцентра",
       "title": "Ремонт двигателя",
       "lead": "Диагностика двигателя, замер компрессии, замена помпы, подушек ДВС, поддона, прокладок, распредвала, поршневых колец и мотора в сборе.",
@@ -5204,14 +5205,14 @@
       "seoTitle": "Ремонт двигателя в Уфе — цены от 200 ₽ | Автоцентр РиаПром",
       "seoDescription": "Ремонт двигателя автомобиля в Уфе в автоцентре «РиаПром»: диагностика, замена помпы, прокладок, поршневых колец, распредвала и ДВС в сборе.",
       "seoCanonical": "",
-      "published": true,
-      "categoryId": "cat-9"
+      "published": true
     },
     {
       "id": "page-cat-cat-10",
       "slug": "remont-transmissii",
-      "template": "category",
       "navLabel": "Ремонт трансмиссии",
+      "template": "category",
+      "categoryId": "cat-10",
       "eyebrow": "Раздел услуг автоцентра",
       "title": "Ремонт трансмиссии",
       "lead": "Замена привода колёс и ШРУСов, ремонт раздаточной коробки и замена масла в раздатке для передне-, задне- и полноприводных авто.",
@@ -5279,14 +5280,14 @@
       "seoTitle": "Ремонт трансмиссии в Уфе — цены от 980 ₽ | Автоцентр РиаПром",
       "seoDescription": "Ремонт трансмиссии в Уфе: замена ШРУСа, привода колёс, ремонт и замена масла в раздаточной коробке в автоцентре «РиаПром».",
       "seoCanonical": "",
-      "published": true,
-      "categoryId": "cat-10"
+      "published": true
     },
     {
       "id": "page-cat-cat-11",
       "slug": "remont-avtoelektriki",
-      "template": "category",
       "navLabel": "Ремонт автоэлектрики",
+      "template": "category",
+      "categoryId": "cat-11",
       "eyebrow": "Раздел услуг автоцентра",
       "title": "Ремонт автоэлектрики",
       "lead": "Поиск и устранение неисправностей электропроводки, замена датчиков всех систем, фар, блока предохранителей, АКБ, ремонт печки и установка сигнализации.",
@@ -5354,14 +5355,14 @@
       "seoTitle": "Ремонт автоэлектрики в Уфе — цены от 200 ₽ | Автоцентр РиаПром",
       "seoDescription": "Ремонт автоэлектрики в Уфе в автоцентре «РиаПром»: автоэлектрик, замена датчиков, фар, АКБ, ремонт печки и установка сигнализации.",
       "seoCanonical": "",
-      "published": true,
-      "categoryId": "cat-11"
+      "published": true
     },
     {
       "id": "page-cat-cat-12",
       "slug": "obsluzhivanie-konditsionera",
-      "template": "category",
       "navLabel": "Обслуживание кондиционера",
+      "template": "category",
+      "categoryId": "cat-12",
       "eyebrow": "Раздел услуг автоцентра",
       "title": "Обслуживание кондиционера",
       "lead": "Заправка и ремонт автокондиционера, антибактериальная дезинфекция, замена ремня компрессора, самого компрессора, трубок и радиатора печки.",
@@ -5429,14 +5430,14 @@
       "seoTitle": "Обслуживание кондиционера в Уфе — цены от 600 ₽ | Автоцентр РиаПром",
       "seoDescription": "Обслуживание и ремонт автокондиционера в Уфе: заправка фреоном, дезинфекция, замена компрессора, трубок и радиатора печки в «РиаПром».",
       "seoCanonical": "",
-      "published": true,
-      "categoryId": "cat-12"
+      "published": true
     },
     {
       "id": "page-cat-cat-13",
       "slug": "remont-vyhlopnyh-sistem",
-      "template": "category",
       "navLabel": "Ремонт выхлопных систем",
+      "template": "category",
+      "categoryId": "cat-13",
       "eyebrow": "Раздел услуг автоцентра",
       "title": "Ремонт выхлопных систем",
       "lead": "Замена глушителя, гофры и резонатора глушителя, а также ремонт элементов выхлопной системы с проверкой герметичности тракта.",
@@ -5504,8 +5505,7 @@
       "seoTitle": "Ремонт выхлопных систем в Уфе — цены от 1 200 ₽ | Автоцентр РиаПром",
       "seoDescription": "Ремонт выхлопных систем в Уфе в автоцентре «РиаПром»: замена глушителя, гофры, резонатора и сварка выхлопа с гарантией.",
       "seoCanonical": "",
-      "published": true,
-      "categoryId": "cat-13"
+      "published": true
     }
   ],
   "reelsEyebrow": "Видеообзоры",
@@ -5950,6 +5950,7 @@
   "footerNote": "© 2026 Автоцентр РиаПром. Все права защищены.",
   "seoCanonical": "",
   "robotsTxt": "# robots.txt для Автоцентра «РиаПром» (https://riaprom.ru)\n# Разрешаем индексацию публичных страниц, стилей, скриптов и медиафайлов\nUser-agent: *\nAllow: /\nAllow: /*.css\nAllow: /*.js\nAllow: /*.webp\nAllow: /*.jpg\nAllow: /*.jpeg\nAllow: /*.png\nAllow: /*.svg\nAllow: /*.woff2\nAllow: /*.mp4\nAllow: /uploads/\nAllow: /insta/\nDisallow: /api/\nDisallow: /data/\nDisallow: /admin/\nDisallow: /cgi-bin/\nDisallow: /index.php\nDisallow: /*?*\nDisallow: /*.json$\n\n# Яндекс: очистка рекламных и трекинговых GET-параметров\nUser-agent: Yandex\nAllow: /\nAllow: /*.css\nAllow: /*.js\nAllow: /*.webp\nAllow: /*.jpg\nAllow: /*.jpeg\nAllow: /*.png\nAllow: /*.svg\nAllow: /*.woff2\nAllow: /*.mp4\nAllow: /uploads/\nAllow: /insta/\nDisallow: /api/\nDisallow: /data/\nDisallow: /admin/\nDisallow: /cgi-bin/\nDisallow: /index.php\nDisallow: /*?*\nDisallow: /*.json$\nClean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&ysclid&gclid&fbclid&_openstat&etext&ref&from /\n\n# Google: полный рендеринг страниц и запрет служебных разделов\nUser-agent: Googlebot\nAllow: /\nAllow: /*.css\nAllow: /*.js\nAllow: /*.webp\nAllow: /*.jpg\nAllow: /*.jpeg\nAllow: /*.png\nAllow: /*.svg\nAllow: /*.woff2\nAllow: /*.mp4\nAllow: /uploads/\nAllow: /insta/\nDisallow: /api/\nDisallow: /data/\nDisallow: /admin/\nDisallow: /cgi-bin/\nDisallow: /index.php\nDisallow: /*?*\nDisallow: /*.json$\n\n# Ограничение нагрузки от SEO-парсеров\nUser-agent: AhrefsBot\nCrawl-delay: 10\n\nUser-agent: SemrushBot\nCrawl-delay: 10\n\nUser-agent: MJ12bot\nDisallow: /\n\nUser-agent: DotBot\nDisallow: /\n\nSitemap: https://riaprom.ru/sitemap.xml\n",
+  "customHeadCode": "",
   "metrikaCode": "<!-- Yandex.Metrika counter -->\n<script type=\"text/javascript\">\n    (function(m,e,t,r,i,k,a){\n        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};\n        m[i].l=1*new Date();\n        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}\n        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)\n    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115222963', 'ym');\n\n    ym(115222963, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:\"dataLayer\", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});\n</script>\n<noscript><div><img src=\"https://mc.yandex.ru/watch/115222963\" style=\"position:absolute; left:-9999px;\" alt=\"\" /></div></noscript>\n<!-- /Yandex.Metrika counter -->",
   "updatedAt": "2026-12-20T10:37:04.906Z"
 }

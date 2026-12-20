@@ -121,18 +121,28 @@ function injectDynamicCanonical(html, finalHref) {
 
 function injectDynamicAnalytics(html, liveContent) {
   let next = String(html || '');
+  next = next.replace(/<!--\s*custom-head-start\s*-->[\s\S]*?<!--\s*custom-head-end\s*-->\n?/gi, '');
   next = next.replace(/<!--\s*ym-metrika-head-start\s*-->[\s\S]*?<!--\s*ym-metrika-head-end\s*-->\n?/gi, '');
   next = next.replace(/<!--\s*ym-metrika-body-start\s*-->[\s\S]*?<!--\s*ym-metrika-body-end\s*-->\n?/gi, '');
   next = next.replace(/<!--\s*ga4-head-start\s*-->[\s\S]*?<!--\s*ga4-head-end\s*-->\n?/gi, '');
   if (!liveContent || typeof liveContent !== 'object') return next;
 
+  const rawHeadCode = typeof liveContent.customHeadCode === 'string'
+    ? liveContent.customHeadCode.replace(/\r\n?/g, '\n').trim()
+    : '';
+  if (rawHeadCode) {
+    const headBlock = '<!-- custom-head-start -->\n' + rawHeadCode + '\n<!-- custom-head-end -->\n';
+    next = next.replace(/<\/head>/i, () => headBlock + '</head>');
+  }
+
   const rawCode = typeof liveContent.metrikaCode === 'string'
     ? liveContent.metrikaCode.replace(/\r\n?/g, '\n').trim()
     : '';
-  if (!rawCode) return next;
-
-  const bodyBlock = '<!-- ym-metrika-body-start -->\n' + rawCode + '\n<!-- ym-metrika-body-end -->\n';
-  return next.replace(/<\/body>/i, () => bodyBlock + '</body>');
+  if (rawCode) {
+    const bodyBlock = '<!-- ym-metrika-body-start -->\n' + rawCode + '\n<!-- ym-metrika-body-end -->\n';
+    next = next.replace(/<\/body>/i, () => bodyBlock + '</body>');
+  }
+  return next;
 }
 
 function escapeXmlWorker(raw) {

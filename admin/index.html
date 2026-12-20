@@ -488,10 +488,21 @@
             <!-- 7) SEO и Метрика -->
             <div class="sec-pane" data-pane="seo" hidden>
               <div class="pane-head">
-                <h2>7) SEO (robots.txt и Метрика)</h2>
-                <p>Произвольный HTML-код Яндекс.Метрики перед &lt;/body&gt; на всех страницах и управление индексацией Яндекс и Google. Карта сайта /sitemap.xml обновляется автоматически при добавлении или изменении страниц.</p>
+                <h2>7) SEO (robots.txt, &lt;head&gt; и Метрика)</h2>
+                <p>Произвольный HTML в &lt;head&gt; для Яндекс Вебмастера и Google Search Console, код Яндекс.Метрики перед &lt;/body&gt; и управление индексацией. Карта сайта /sitemap.xml обновляется автоматически.</p>
               </div>
               <div class="subblock" style="border-top:0;padding-top:0;margin-top:0;margin-bottom:16px">
+                <div class="subblock-head">
+                  <h3>Верификация в &lt;head&gt; (Яндекс Вебмастер и Google Search Console)</h3>
+                  <button type="button" id="clear-head-code-btn" class="btn-secondary btn-sm" hidden>Очистить</button>
+                </div>
+                <label class="field">
+                  <span>Произвольный HTML-код в раздел &lt;head&gt; (на всех страницах)</span>
+                  <textarea id="ed-customHeadCode" class="mono-textarea" rows="6" spellcheck="false" placeholder="<meta name=&quot;yandex-verification&quot; content=&quot;ваш_код&quot; />&#10;<meta name=&quot;google-site-verification&quot; content=&quot;ваш_код&quot; />"></textarea>
+                </label>
+                <div class="seo-stats" id="head-code-stats">Код не добавлен — в &lt;head&gt; ничего не выводится.</div>
+              </div>
+              <div class="subblock" style="margin-bottom:16px">
                 <div class="subblock-head">
                   <h3>Код Яндекс.Метрики (перед &lt;/body&gt; на всех страницах)</h3>
                   <button type="button" id="clear-metrika-btn" class="btn-secondary btn-sm" hidden>Очистить</button>
@@ -534,6 +545,6 @@
       </section>
     </main>
 
-    <script src="./admin.js?v=72362f6d"></script>
+    <script src="./admin.js?v=44e63452"></script>
   </body>
 </html>
