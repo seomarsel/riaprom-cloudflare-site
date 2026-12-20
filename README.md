@@ -7,7 +7,7 @@
 
 ## Как всё работает бесплатно
 
-1. Загрузите файлы из этого архива в репозиторий GitHub: `my-username/riaprom-cloudflare-site`.
+1. Загрузите файлы из этого архива в репозиторий GitHub: `seomarsel/riaprom-cloudflare-site`.
 2. В панели Cloudflare перейдите в **Workers & Pages -> Create -> Pages -> Connect to Git**.
 3. **Проект №1 (Публичный сайт):**
    - Project name: `riaprom`

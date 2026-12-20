@@ -1,6 +1,37 @@
 const BOT_TOKEN_RE = /^\d{5,20}:[A-Za-z0-9_-]{16,120}$/;
 const CHAT_ID_RE = /^(?:-?\d{5,20}|@[A-Za-z][A-Za-z0-9_]{4,31})$/;
 const CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+const GITHUB_CONTENT_URL = "https://raw.githubusercontent.com/seomarsel/riaprom-cloudflare-site/main/site/data/content.json";
+
+async function loadLiveWorkerContent(env, origin) {
+  if (GITHUB_CONTENT_URL) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    try {
+      const ghRes = await fetch(GITHUB_CONTENT_URL, {
+        signal: controller.signal,
+        headers: { Accept: 'application/json' },
+        cf: { cacheTtl: 60, cacheEverything: true },
+      });
+      if (ghRes && ghRes.ok) {
+        const parsed = await ghRes.json();
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (_) {}
+    finally {
+      clearTimeout(timer);
+    }
+  }
+  try {
+    const dataReq = new Request(new URL('/data/content.json', origin).toString());
+    const dataRes = await env.ASSETS.fetch(dataReq);
+    if (dataRes && dataRes.ok) {
+      const parsed = await dataRes.json();
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
+  } catch (_) {}
+  return null;
+}
 
 function jsonResponse(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -449,23 +480,19 @@ export default {
 
     if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname === '/robots.txt') {
       try {
-        const dataReq = new Request(new URL('/data/content.json', url.origin).toString());
-        const dataRes = await env.ASSETS.fetch(dataReq);
-        if (dataRes && dataRes.ok) {
-          const liveContent = await dataRes.json();
-          if (liveContent && typeof liveContent.robotsTxt === 'string') {
-            const cleaned = liveContent.robotsTxt.replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').trim();
-            if (cleaned) {
-              const body = cleaned + '\n';
-              return new Response(request.method === 'HEAD' ? null : body, {
-                status: 200,
-                headers: {
-                  'Content-Type': 'text/plain; charset=utf-8',
-                  'Cache-Control': 'public, max-age=300, must-revalidate',
-                  'X-Content-Type-Options': 'nosniff',
-                },
-              });
-            }
+        const liveContent = await loadLiveWorkerContent(env, url.origin);
+        if (liveContent && typeof liveContent.robotsTxt === 'string') {
+          const cleaned = liveContent.robotsTxt.replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').trim();
+          if (cleaned) {
+            const body = cleaned + '\n';
+            return new Response(request.method === 'HEAD' ? null : body, {
+              status: 200,
+              headers: {
+                'Content-Type': 'text/plain; charset=utf-8',
+                'Cache-Control': 'public, max-age=300, must-revalidate',
+                'X-Content-Type-Options': 'nosniff',
+              },
+            });
           }
         }
       } catch (_) {}
@@ -474,10 +501,8 @@ export default {
 
     if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname === '/sitemap.xml') {
       try {
-        const dataReq = new Request(new URL('/data/content.json', url.origin).toString());
-        const dataRes = await env.ASSETS.fetch(dataReq);
-        if (dataRes && dataRes.ok) {
-          const liveContent = await dataRes.json();
+        const liveContent = await loadLiveWorkerContent(env, url.origin);
+        if (liveContent) {
           const xml = buildWorkerSitemapXml(liveContent, url.origin);
           if (xml) {
             return new Response(request.method === 'HEAD' ? null : xml, {
@@ -512,32 +537,28 @@ export default {
 
       let liveContentRef = null;
       try {
-        const dataReq = new Request(new URL('/data/content.json', url.origin).toString());
-        const dataRes = await env.ASSETS.fetch(dataReq);
-        if (dataRes && dataRes.ok) {
-          const liveContent = await dataRes.json();
-          if (liveContent && typeof liveContent === 'object') {
-            liveContentRef = liveContent;
-            if (cleanPath === '/' || cleanPath === '/index.html') {
-              overrideCanonical = typeof liveContent.seoCanonical === 'string' ? liveContent.seoCanonical : '';
-              fallbackCanonical = '/';
-            } else if (cleanPath.startsWith('/services/')) {
-              const svcSlug = cleanPath.slice('/services/'.length).replace(/\.html$/i, '');
-              fallbackCanonical = '/services/' + svcSlug + '/';
-              if (Array.isArray(liveContent.servicePages)) {
-                const foundSvc = liveContent.servicePages.find((sp) => sp && sp.slug === svcSlug);
-                if (foundSvc && typeof foundSvc.seoCanonical === 'string') {
-                  overrideCanonical = foundSvc.seoCanonical;
-                }
+        const liveContent = await loadLiveWorkerContent(env, url.origin);
+        if (liveContent && typeof liveContent === 'object') {
+          liveContentRef = liveContent;
+          if (cleanPath === '/' || cleanPath === '/index.html') {
+            overrideCanonical = typeof liveContent.seoCanonical === 'string' ? liveContent.seoCanonical : '';
+            fallbackCanonical = '/';
+          } else if (cleanPath.startsWith('/services/')) {
+            const svcSlug = cleanPath.slice('/services/'.length).replace(/\.html$/i, '');
+            fallbackCanonical = '/services/' + svcSlug + '/';
+            if (Array.isArray(liveContent.servicePages)) {
+              const foundSvc = liveContent.servicePages.find((sp) => sp && sp.slug === svcSlug);
+              if (foundSvc && typeof foundSvc.seoCanonical === 'string') {
+                overrideCanonical = foundSvc.seoCanonical;
               }
-            } else {
-              const pageSlug = cleanPath.slice(1).replace(/\.html$/i, '');
-              fallbackCanonical = '/' + pageSlug + '/';
-              if (Array.isArray(liveContent.customPages)) {
-                const foundPage = liveContent.customPages.find((pg) => pg && pg.slug === pageSlug);
-                if (foundPage && typeof foundPage.seoCanonical === 'string') {
-                  overrideCanonical = foundPage.seoCanonical;
-                }
+            }
+          } else {
+            const pageSlug = cleanPath.slice(1).replace(/\.html$/i, '');
+            fallbackCanonical = '/' + pageSlug + '/';
+            if (Array.isArray(liveContent.customPages)) {
+              const foundPage = liveContent.customPages.find((pg) => pg && pg.slug === pageSlug);
+              if (foundPage && typeof foundPage.seoCanonical === 'string') {
+                overrideCanonical = foundPage.seoCanonical;
               }
             }
           }
