@@ -1,5 +1,8 @@
 const BOT_TOKEN_RE = /^\d{5,20}:[A-Za-z0-9_-]{16,120}$/;
 const CHAT_ID_RE = /^(?:-?\d{5,20}|@[A-Za-z][A-Za-z0-9_]{4,31})$/;
+const MAX_API_BASE = 'https://platform-api.max.ru';
+const MAX_BOT_TOKEN_RE = /^[A-Za-z0-9._:+=\/-]{16,512}$/;
+const MAX_ID_RE = /^-?\d{1,25}$/;
 const CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 const GITHUB_CONTENT_URL = "https://raw.githubusercontent.com/seomarsel/riaprom-cloudflare-site/main/site/data/content.json";
 
@@ -85,6 +88,44 @@ function parseChatIds(raw) {
     }
   }
   return list;
+}
+
+function normalizeMaxBotToken(raw) {
+  if (typeof raw !== 'string') return '';
+  let clean = raw.trim().replace(/^['"]+|['"]+$/g, '').trim();
+  if (/^bearer\s+/i.test(clean)) {
+    clean = clean.replace(/^bearer\s+/i, '').trim();
+  }
+  return clean;
+}
+
+function parseMaxTargets(chatRaw, userRaw) {
+  const targets = [];
+  const seen = new Set();
+  const pushTokens = (raw, defaultKind) => {
+    if (typeof raw !== 'string' || !raw.trim()) return;
+    const unquoted = raw.trim().replace(/^['"]+|['"]+$/g, '');
+    for (const part of unquoted.split(/[\s,;]+/)) {
+      const token = part.trim().replace(/^['"]+|['"]+$/g, '');
+      if (!token) continue;
+      let kind = defaultKind;
+      let id = token;
+      const prefixed = /^(chat|user):(-?\d{1,25})$/i.exec(token);
+      if (prefixed) {
+        kind = prefixed[1].toLowerCase() === 'user' ? 'user' : 'chat';
+        id = prefixed[2];
+      }
+      if (!MAX_ID_RE.test(id)) continue;
+      const key = kind + ':' + id;
+      if (!seen.has(key)) {
+        seen.add(key);
+        targets.push({ kind, id });
+      }
+    }
+  };
+  pushTokens(chatRaw, 'chat');
+  pushTokens(userRaw, 'user');
+  return targets;
 }
 
 function formatLeadText(lead) {
@@ -359,6 +400,23 @@ export default {
       });
     }
 
+    if (url.pathname === '/api/max/status') {
+      const maxToken = normalizeMaxBotToken(env.MAX_BOT_TOKEN);
+      const maxTargets = parseMaxTargets(env.MAX_CHAT_ID, env.MAX_USER_ID);
+      const hasBotToken = MAX_BOT_TOKEN_RE.test(maxToken);
+      const hasChatId = maxTargets.length > 0;
+      const chatIdPresent =
+        (typeof env.MAX_CHAT_ID === 'string' && env.MAX_CHAT_ID.trim().length > 0) ||
+        (typeof env.MAX_USER_ID === 'string' && env.MAX_USER_ID.trim().length > 0);
+      return jsonResponse({
+        configured: hasBotToken && hasChatId,
+        hasBotToken,
+        hasChatId,
+        botTokenPresent: typeof env.MAX_BOT_TOKEN === 'string' && env.MAX_BOT_TOKEN.trim().length > 0,
+        chatIdPresent,
+      });
+    }
+
     if (url.pathname === '/api/lead') {
       if (request.method === 'OPTIONS') {
         return new Response(null, {
@@ -399,12 +457,19 @@ export default {
 
       const botToken = normalizeBotToken(env.TELEGRAM_BOT_TOKEN);
       const chatIds = parseChatIds(env.TELEGRAM_CHAT_ID);
-      if (!BOT_TOKEN_RE.test(botToken) || chatIds.length === 0) {
+      const hasTelegram = BOT_TOKEN_RE.test(botToken) && chatIds.length > 0;
+
+      const maxToken = normalizeMaxBotToken(env.MAX_BOT_TOKEN);
+      const maxTargets = parseMaxTargets(env.MAX_CHAT_ID, env.MAX_USER_ID);
+      const hasMax = MAX_BOT_TOKEN_RE.test(maxToken) && maxTargets.length > 0;
+
+      if (!hasTelegram && !hasMax) {
         return jsonResponse(
           {
             ok: false,
             configured: false,
-            error: 'Отправка заявок в Telegram ещё не настроена на сервере (нужны TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID).',
+            error:
+              'Отправка заявок ещё не настроена на сервере (нужны TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID или MAX_BOT_TOKEN и MAX_CHAT_ID/MAX_USER_ID).',
           },
           503,
         );
@@ -426,33 +491,75 @@ export default {
         pageUrl: cleanPageUrl(body.pageUrl),
       });
 
-      try {
-        let sentCount = 0;
-        for (const chatId of chatIds) {
-          const tgRes = await fetch('https://api.telegram.org/bot' + botToken + '/sendMessage', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              chat_id: chatId,
-              text,
-              disable_web_page_preview: true,
-            }),
-          });
-          if (!tgRes.ok) {
-            return jsonResponse(
-              { ok: false, error: 'Не удалось доставить заявку в Telegram. Позвоните нам по телефону на сайте.' },
-              502,
-            );
+      let telegramSent = 0;
+      if (hasTelegram) {
+        try {
+          for (const chatId of chatIds) {
+            const tgRes = await fetch('https://api.telegram.org/bot' + botToken + '/sendMessage', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                chat_id: chatId,
+                text,
+                disable_web_page_preview: true,
+              }),
+            });
+            if (tgRes && tgRes.ok) {
+              telegramSent += 1;
+            }
           }
-          sentCount += 1;
-        }
-        return jsonResponse({ ok: true, sentCount });
-      } catch (_) {
-        return jsonResponse(
-          { ok: false, error: 'Ошибка соединения с Telegram. Позвоните нам по телефону на сайте.' },
-          502,
-        );
+        } catch (_) {}
       }
+
+      let maxSent = 0;
+      if (hasMax) {
+        try {
+          for (const target of maxTargets) {
+            const param = target.kind === 'user' ? 'user_id' : 'chat_id';
+            const maxUrl = MAX_API_BASE + '/messages?' + param + '=' + encodeURIComponent(target.id);
+            const maxRes = await fetch(maxUrl, {
+              method: 'POST',
+              headers: {
+                Authorization: maxToken,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ text }),
+            });
+            if (maxRes && maxRes.ok) {
+              maxSent += 1;
+            }
+          }
+        } catch (_) {}
+      }
+
+      const sentCount = telegramSent + maxSent;
+      const channels = {
+        telegram: {
+          configured: hasTelegram,
+          sent: telegramSent,
+          ok: hasTelegram && telegramSent === chatIds.length,
+        },
+        max: {
+          configured: hasMax,
+          sent: maxSent,
+          ok: hasMax && maxSent === maxTargets.length,
+        },
+      };
+
+      if (sentCount > 0) {
+        return jsonResponse({ ok: true, sentCount, channels });
+      }
+
+      const targetLabel =
+        hasTelegram && hasMax ? 'Telegram и MAX' : hasMax ? 'MAX' : 'Telegram';
+      return jsonResponse(
+        {
+          ok: false,
+          channels,
+          error: 'Не удалось доставить заявку в ' + targetLabel + '. Позвоните нам по телефону на сайте.',
+        },
+        502,
+      );
     }
 
     if ((request.method === 'GET' || request.method === 'HEAD') && !url.pathname.startsWith('/api/')) {
